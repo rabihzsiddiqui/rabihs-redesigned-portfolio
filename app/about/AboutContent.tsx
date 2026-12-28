@@ -51,11 +51,11 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
       <div style={{ marginBottom: 0 }}>
         <h1
           style={{
-            fontFamily: "var(--font-rajdhani)",
+            fontFamily: "var(--font-barlow-condensed)",
             fontWeight: 700,
             fontSize: isMobile ? 36 : 56,
             fontStyle: "italic",
-            color: "#e8eaed",
+            color: "var(--text-primary)",
             letterSpacing: "0.02em",
             lineHeight: 1,
             margin: 0,
@@ -67,10 +67,10 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
 
       {/* Scrollable content area */}
       <div
-        className="flex flex-1 justify-center"
+        className="flex flex-1"
         style={{ overflowY: "auto", paddingTop: isMobile ? 20 : 32, minHeight: 0 }}
       >
-        <div style={{ width: "100%", maxWidth: 860, paddingBottom: 40 }}>
+        <div style={{ width: "100%", maxWidth: 820, paddingBottom: 40 }}>
           {/* Profile header */}
           <div
             className="flex items-center"
@@ -81,8 +81,8 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
               style={{
                 width: isMobile ? 52 : 68,
                 height: isMobile ? 52 : 68,
-                borderRadius: 10,
-                border: "1px solid rgba(0,212,255,0.15)",
+                borderRadius: 4,
+                border: "1px solid rgba(249,158,26,0.15)",
                 overflow: "hidden",
                 position: "relative",
                 flexShrink: 0,
@@ -100,10 +100,10 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
             <div>
               <h2
                 style={{
-                  fontFamily: "var(--font-rajdhani)",
+                  fontFamily: "var(--font-barlow-condensed)",
                   fontWeight: 700,
-                  fontSize: isMobile ? 18 : 26,
-                  color: "#e8eaed",
+                  fontSize: isMobile ? 22 : 32,
+                  color: "var(--text-primary)",
                   letterSpacing: "0.04em",
                   margin: 0,
                   lineHeight: 1.2,
@@ -114,9 +114,9 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
 
               <div
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 12,
-                  color: "#7a7f8a",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 15,
+                  color: "var(--text-muted)",
                   marginTop: 2,
                 }}
               >
@@ -137,19 +137,19 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                   >
                     <span
                       style={{
-                        fontFamily: "var(--font-rajdhani)",
+                        fontFamily: "var(--font-barlow-condensed)",
                         fontWeight: 700,
-                        fontSize: 14,
-                        color: "#00d4ff",
+                        fontSize: 16,
+                        color: "var(--accent)",
                       }}
                     >
                       {stat.value}
                     </span>
                     <span
                       style={{
-                        fontFamily: "var(--font-dm-sans)",
-                        fontSize: 10,
-                        color: "#4a4f5a",
+                        fontFamily: "var(--font-barlow)",
+                        fontSize: 13,
+                        color: "var(--text-dim)",
                       }}
                     >
                       {stat.label}
@@ -185,11 +185,11 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                     border: "none",
                     cursor: "pointer",
                     padding: isMobile ? "8px 14px" : "10px 20px",
-                    fontFamily: "var(--font-rajdhani)",
+                    fontFamily: "var(--font-barlow-condensed)",
                     fontWeight: active ? 700 : 500,
-                    fontSize: isMobile ? 11 : 13,
-                    letterSpacing: "0.12em",
-                    color: active ? "#e8eaed" : "#5a5f6a",
+                    fontSize: isMobile ? 14 : 16,
+                    letterSpacing: "0.03em",
+                    color: active ? "var(--text-primary)" : "var(--text-dim)",
                     position: "relative",
                     transition: "color 0.2s ease",
                   }}
@@ -204,9 +204,9 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                         left: isMobile ? 14 : 20,
                         right: isMobile ? 14 : 20,
                         height: 2,
-                        background: "#00d4ff",
+                        background: "var(--accent)",
                         borderRadius: 1,
-                        boxShadow: "0 0 8px rgba(0,212,255,0.3)",
+                        boxShadow: "0 0 8px rgba(249,158,26,0.3)",
                       }}
                     />
                   )}
@@ -251,11 +251,9 @@ function OverviewTab() {
       {/* Bio */}
       <div
         style={{
-          background: "rgba(12,14,22,0.6)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
+          background: "var(--bg-panel)",
           border: "1px solid rgba(255,255,255,0.06)",
-          borderRadius: 10,
+          borderRadius: 4,
           padding: "22px 26px",
         }}
       >
@@ -263,9 +261,9 @@ function OverviewTab() {
           <p
             key={i}
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 14,
-              color: "#b0b4be",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 16,
+              color: "var(--text-body)",
               lineHeight: 1.75,
               margin: i === 0 ? 0 : "14px 0 0 0",
             }}
@@ -278,22 +276,20 @@ function OverviewTab() {
       {/* Currently */}
       <div
         style={{
-          background: "rgba(12,14,22,0.6)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
+          background: "var(--bg-panel)",
           border: "1px solid rgba(255,255,255,0.06)",
-          borderRadius: 10,
+          borderRadius: 4,
           padding: "18px 26px",
         }}
       >
         <div
           className="flex items-center"
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 10,
+            fontFamily: "var(--font-barlow)",
+            fontSize: 13,
             fontWeight: 500,
-            letterSpacing: "0.15em",
-            color: "#5a5f6a",
+            letterSpacing: "0.03em",
+            color: "var(--text-dim)",
             marginBottom: 10,
             gap: 8,
           }}
@@ -303,8 +299,8 @@ function OverviewTab() {
               width: 6,
               height: 6,
               borderRadius: "50%",
-              background: "#00d4ff",
-              boxShadow: "0 0 6px rgba(0,212,255,0.3)",
+              background: "var(--accent)",
+              boxShadow: "0 0 6px rgba(249,158,26,0.3)",
               flexShrink: 0,
             }}
             aria-hidden="true"
@@ -313,9 +309,9 @@ function OverviewTab() {
         </div>
         <p
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 13,
-            color: "#9ca0ab",
+            fontFamily: "var(--font-barlow)",
+            fontSize: 16,
+            color: "var(--text-body)",
             lineHeight: 1.6,
             margin: 0,
           }}
@@ -328,21 +324,19 @@ function OverviewTab() {
       {certificates.length > 0 && (
         <div
           style={{
-            background: "rgba(12,14,22,0.6)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
+            background: "var(--bg-panel)",
             border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 10,
+            borderRadius: 4,
             padding: "18px 26px",
           }}
         >
           <div
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 10,
+              fontFamily: "var(--font-barlow)",
+              fontSize: 13,
               fontWeight: 500,
-              letterSpacing: "0.15em",
-              color: "#5a5f6a",
+              letterSpacing: "0.03em",
+              color: "var(--text-dim)",
               marginBottom: 14,
             }}
           >
@@ -354,18 +348,18 @@ function OverviewTab() {
                 <div>
                   <span
                     style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 13,
-                      color: "#c8cad0",
+                      fontFamily: "var(--font-barlow)",
+                      fontSize: 16,
+                      color: "var(--text-primary)",
                     }}
                   >
                     {cert.name}
                   </span>
                   <span
                     style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 11,
-                      color: "#4a4f5a",
+                      fontFamily: "var(--font-barlow)",
+                      fontSize: 14,
+                      color: "var(--text-dim)",
                       marginLeft: 8,
                     }}
                   >
@@ -374,10 +368,10 @@ function OverviewTab() {
                 </div>
                 <span
                   style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 10,
-                    color: "#00d4ff",
-                    letterSpacing: "0.06em",
+                    fontFamily: "var(--font-barlow)",
+                    fontSize: 13,
+                    color: "var(--accent)",
+                    letterSpacing: "0.03em",
                   }}
                 >
                   {cert.status.toUpperCase()}
@@ -410,7 +404,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           flexDirection: isMobile ? "column" : "row",
           gap: isMobile ? 4 : 20,
           padding: "16px 22px",
-          borderRadius: 8,
+          borderRadius: 4,
           transition: "background 0.2s ease",
         }}
         onMouseEnter={(e) => {
@@ -423,10 +417,10 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
       >
         <div
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 11,
-            color: "#4a4f5a",
-            minWidth: isMobile ? undefined : 110,
+            fontFamily: "var(--font-barlow)",
+            fontSize: 14,
+            color: "var(--text-dim)",
+            width: isMobile ? undefined : 136,
             paddingTop: isMobile ? 0 : 2,
             flexShrink: 0,
           }}
@@ -436,10 +430,10 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
         <div>
           <div
             style={{
-              fontFamily: "var(--font-rajdhani)",
+              fontFamily: "var(--font-barlow-condensed)",
               fontWeight: 700,
-              fontSize: 15,
-              color: "#e8eaed",
+              fontSize: 19,
+              color: "var(--text-primary)",
               letterSpacing: "0.03em",
             }}
           >
@@ -447,9 +441,9 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 12,
-              color: "#00d4ff",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 15,
+              color: "var(--accent)",
               marginTop: 2,
             }}
           >
@@ -457,9 +451,9 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 12,
-              color: "#5a5f6a",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 15,
+              color: "var(--text-dim)",
               marginTop: 4,
               lineHeight: 1.5,
             }}
@@ -487,7 +481,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             flexDirection: isMobile ? "column" : "row",
             gap: isMobile ? 4 : 20,
             padding: "16px 22px",
-            borderRadius: 8,
+            borderRadius: 4,
             transition: "background 0.2s ease",
           }}
           onMouseEnter={(e) => {
@@ -501,10 +495,10 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           {/* Period */}
           <div
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 11,
-              color: "#4a4f5a",
-              minWidth: isMobile ? undefined : 110,
+              fontFamily: "var(--font-barlow)",
+              fontSize: 14,
+              color: "var(--text-dim)",
+              width: isMobile ? undefined : 136,
               paddingTop: isMobile ? 0 : 2,
               flexShrink: 0,
             }}
@@ -517,10 +511,10 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
               <div
                 style={{
-                  fontFamily: "var(--font-rajdhani)",
+                  fontFamily: "var(--font-barlow-condensed)",
                   fontWeight: 700,
-                  fontSize: 15,
-                  color: "#e8eaed",
+                  fontSize: 19,
+                  color: "var(--text-primary)",
                   letterSpacing: "0.03em",
                 }}
               >
@@ -528,10 +522,10 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
               </div>
               <span
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 10,
-                  color: "#3a3f4a",
-                  letterSpacing: "0.06em",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 13,
+                  color: "var(--text-dim)",
+                  letterSpacing: "0.03em",
                 }}
               >
                 {exp.type.toUpperCase()}
@@ -539,9 +533,9 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             </div>
             <div
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 12,
-                color: "#00d4ff",
+                fontFamily: "var(--font-barlow)",
+                fontSize: 15,
+                color: "var(--accent)",
                 marginTop: 2,
               }}
             >
@@ -549,9 +543,9 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             </div>
             <div
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 12,
-                color: "#5a5f6a",
+                fontFamily: "var(--font-barlow)",
+                fontSize: 15,
+                color: "var(--text-dim)",
                 marginTop: 4,
                 lineHeight: 1.5,
               }}
@@ -564,9 +558,9 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
                   <span
                     key={tag}
                     style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 10,
-                      color: "#4a4f5a",
+                      fontFamily: "var(--font-barlow)",
+                      fontSize: 13,
+                      color: "var(--text-dim)",
                       background: "rgba(255,255,255,0.03)",
                       border: "1px solid rgba(255,255,255,0.05)",
                       borderRadius: 4,
@@ -607,21 +601,19 @@ function ToolkitTab({ isMobile, isTablet }: { isMobile: boolean; isTablet: boole
           key={category.name}
           variants={listItemVariants}
           style={{
-            background: "rgba(12,14,22,0.6)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
+            background: "var(--bg-panel)",
             border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 10,
+            borderRadius: 4,
             padding: "18px 20px",
           }}
         >
           <div
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 10,
+              fontFamily: "var(--font-barlow)",
+              fontSize: 13,
               fontWeight: 500,
-              letterSpacing: "0.15em",
-              color: "#5a5f6a",
+              letterSpacing: "0.03em",
+              color: "var(--text-dim)",
               marginBottom: 14,
             }}
           >
@@ -632,18 +624,18 @@ function ToolkitTab({ isMobile, isTablet }: { isMobile: boolean; isTablet: boole
               <div key={tool.name} className="flex items-center justify-between">
                 <span
                   style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 13,
-                    color: "#c8cad0",
+                    fontFamily: "var(--font-barlow)",
+                    fontSize: 16,
+                    color: "var(--text-primary)",
                   }}
                 >
                   {tool.name}
                 </span>
                 <span
                   style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 10,
-                    color: "#4a4f5a",
+                    fontFamily: "var(--font-barlow)",
+                    fontSize: 13,
+                    color: "var(--text-dim)",
                   }}
                 >
                   {tool.level}

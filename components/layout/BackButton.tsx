@@ -39,35 +39,8 @@ export default function BackButton({ href, onClick, escKey }: BackButtonProps) {
   }, [escKey, href, onClick, router]);
 
   return (
-    <button
-      onClick={handleBack}
-      aria-label="Go back to previous page"
-      style={{
-        background: "none",
-        border: "1px solid rgba(255,255,255,0.1)",
-        borderRadius: 6,
-        padding: "8px 20px",
-        cursor: "pointer",
-        fontFamily: "var(--font-rajdhani)",
-        fontWeight: 600,
-        fontSize: 13,
-        letterSpacing: "0.1em",
-        color: "#5a5f6a",
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        transition: "border-color 0.2s ease, color 0.2s ease",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
-        e.currentTarget.style.color = "#9ca0ab";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
-        e.currentTarget.style.color = "#5a5f6a";
-      }}
-    >
-      <span aria-hidden="true" className="hidden sm:inline" style={{ fontSize: 10, opacity: 0.5 }}>ESC</span>
+    <button type="button" className="plate" onClick={handleBack} aria-label="Go back to previous page">
+      <kbd aria-hidden="true" className="hidden sm:inline">ESC</kbd>
       BACK
     </button>
   );

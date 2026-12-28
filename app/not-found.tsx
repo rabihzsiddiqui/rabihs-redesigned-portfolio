@@ -14,7 +14,7 @@ export default function NotFound() {
       {/* Large 404 */}
       <div
         style={{
-          fontFamily: "var(--font-rajdhani)",
+          fontFamily: "var(--font-barlow-condensed)",
           fontWeight: 700,
           fontSize: "clamp(80px, 18vw, 180px)",
           fontStyle: "italic",
@@ -32,10 +32,10 @@ export default function NotFound() {
       {/* Message */}
       <h1
         style={{
-          fontFamily: "var(--font-rajdhani)",
+          fontFamily: "var(--font-barlow-condensed)",
           fontWeight: 700,
           fontSize: 28,
-          color: "#e8eaed",
+          color: "var(--text-primary)",
           letterSpacing: "0.04em",
           margin: "0 0 10px",
           textAlign: "center",
@@ -46,9 +46,9 @@ export default function NotFound() {
 
       <p
         style={{
-          fontFamily: "var(--font-dm-sans)",
-          fontSize: 14,
-          color: "#5a5f6a",
+          fontFamily: "var(--font-barlow)",
+          fontSize: 16,
+          color: "var(--text-dim)",
           lineHeight: 1.6,
           margin: "0 0 32px",
           textAlign: "center",
@@ -62,15 +62,15 @@ export default function NotFound() {
       <Link
         href="/"
         style={{
-          fontFamily: "var(--font-rajdhani)",
+          fontFamily: "var(--font-barlow-condensed)",
           fontWeight: 600,
-          fontSize: 13,
-          letterSpacing: "0.1em",
-          color: "#00d4ff",
+          fontSize: 16,
+          letterSpacing: "0.03em",
+          color: "var(--accent)",
           textDecoration: "none",
-          background: "rgba(0,212,255,0.08)",
-          border: "1px solid rgba(0,212,255,0.2)",
-          borderRadius: 6,
+          background: "rgba(249,158,26,0.08)",
+          border: "1px solid rgba(249,158,26,0.2)",
+          borderRadius: 3,
           padding: "10px 24px",
           display: "inline-flex",
           alignItems: "center",
@@ -79,7 +79,7 @@ export default function NotFound() {
         }}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M8 1L3 6l5 5" stroke="#00d4ff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M8 1L3 6l5 5" stroke="var(--accent)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         BACK TO HOME
       </Link>

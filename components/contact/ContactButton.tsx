@@ -1,7 +1,7 @@
 "use client";
 
 // components/contact/ContactButton.tsx
-// 38×38 envelope icon button. Click toggles a dropdown with copy + mailto.
+// 46×46 envelope icon button. Click toggles a dropdown with copy + mailto.
 // Click-outside closes the dropdown.
 // Mobile: dropdown is full-width (positioned relative to viewport via CSS class).
 
@@ -55,12 +55,12 @@ export default function ContactButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         style={{
-          width: 38,
-          height: 38,
-          borderRadius: 8,
-          background: open ? "rgba(0,212,255,0.14)" : "rgba(255,255,255,0.04)",
+          width: 46,
+          height: 46,
+          borderRadius: 4,
+          background: open ? "rgba(249,158,26,0.14)" : "rgba(255,255,255,0.04)",
           border: open
-            ? "1px solid rgba(0,212,255,0.3)"
+            ? "1px solid rgba(249,158,26,0.3)"
             : "1px solid rgba(255,255,255,0.08)",
           cursor: "pointer",
           display: "flex",
@@ -72,8 +72,8 @@ export default function ContactButton() {
         }}
         onMouseEnter={(e) => {
           if (!open) {
-            e.currentTarget.style.background = "rgba(0,212,255,0.08)";
-            e.currentTarget.style.borderColor = "rgba(0,212,255,0.2)";
+            e.currentTarget.style.background = "rgba(249,158,26,0.08)";
+            e.currentTarget.style.borderColor = "rgba(249,158,26,0.2)";
           }
         }}
         onMouseLeave={(e) => {
@@ -84,8 +84,8 @@ export default function ContactButton() {
         }}
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <rect x="2" y="4" width="14" height="10" rx="2" stroke="#00d4ff" strokeWidth="1.3" />
-          <path d="M2 6l7 4.5L16 6" stroke="#00d4ff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="2" y="4" width="14" height="10" rx="2" stroke="var(--accent)" strokeWidth="1.3" />
+          <path d="M2 6l7 4.5L16 6" stroke="var(--accent)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
@@ -100,11 +100,9 @@ export default function ContactButton() {
           ...(isMobile
             ? { right: 0, left: "calc(-1 * (100vw - 80px - 32px))", minWidth: "unset" }
             : { right: 0, minWidth: 240 }),
-          background: "rgba(10,12,20,0.97)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          background: "var(--bg-solid)",
           border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 10,
+          borderRadius: 4,
           padding: "14px 16px",
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0)" : "translateY(-6px)",
@@ -116,11 +114,11 @@ export default function ContactButton() {
         {/* Label */}
         <div
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 10,
+            fontFamily: "var(--font-barlow)",
+            fontSize: 13,
             fontWeight: 500,
-            letterSpacing: "0.12em",
-            color: "#4a4f5a",
+            letterSpacing: "0.03em",
+            color: "var(--text-dim)",
             marginBottom: 10,
           }}
         >
@@ -134,7 +132,7 @@ export default function ContactButton() {
             alignItems: "center",
             gap: 8,
             background: "rgba(255,255,255,0.03)",
-            borderRadius: 6,
+            borderRadius: 3,
             padding: "10px 12px",
             marginBottom: 10,
             border: "1px solid rgba(255,255,255,0.05)",
@@ -142,9 +140,9 @@ export default function ContactButton() {
         >
           <span
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: isMobile ? 11 : 13,
-              color: "#c8cad0",
+              fontFamily: "var(--font-barlow)",
+              fontSize: isMobile ? 14 : 16,
+              color: "var(--text-primary)",
               flex: 1,
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -164,12 +162,12 @@ export default function ContactButton() {
               flex: 1,
               background: "rgba(255,255,255,0.04)",
               border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 6,
+              borderRadius: 3,
               padding: "8px 12px",
               cursor: "pointer",
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 11,
-              color: copied ? "#10b981" : "#9ca0ab",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 14,
+              color: copied ? "#10b981" : "var(--text-body)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -207,14 +205,14 @@ export default function ContactButton() {
             aria-label="Send email"
             style={{
               flex: 1,
-              background: "rgba(0,212,255,0.1)",
-              border: "1px solid rgba(0,212,255,0.2)",
-              borderRadius: 6,
+              background: "rgba(249,158,26,0.1)",
+              border: "1px solid rgba(249,158,26,0.2)",
+              borderRadius: 3,
               padding: "8px 12px",
               textDecoration: "none",
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 11,
-              color: "#00d4ff",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 14,
+              color: "var(--accent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -222,15 +220,15 @@ export default function ContactButton() {
               transition: "background 0.2s ease",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(0,212,255,0.18)";
+              e.currentTarget.style.background = "rgba(249,158,26,0.18)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(0,212,255,0.1)";
+              e.currentTarget.style.background = "rgba(249,158,26,0.1)";
             }}
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <rect x="1" y="2" width="10" height="8" rx="1.5" stroke="#00d4ff" strokeWidth="1.1" />
-              <path d="M1 3l5 3.5L11 3" stroke="#00d4ff" strokeWidth="1.1" strokeLinecap="round" />
+              <rect x="1" y="2" width="10" height="8" rx="1.5" stroke="var(--accent)" strokeWidth="1.1" />
+              <path d="M1 3l5 3.5L11 3" stroke="var(--accent)" strokeWidth="1.1" strokeLinecap="round" />
             </svg>
             EMAIL
           </a>

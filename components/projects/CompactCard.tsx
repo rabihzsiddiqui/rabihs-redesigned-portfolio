@@ -139,7 +139,7 @@ export default function CompactCard({ project, variant, badge }: CompactCardProp
             top: 6,
             right: 6,
             zIndex: 10,
-            fontFamily: "var(--font-dm-sans)",
+            fontFamily: "var(--font-barlow)",
             fontSize: 7,
             letterSpacing: "0.12em",
             color: project.color,
@@ -232,7 +232,7 @@ function ExperimentalContent({
       {/* Name */}
       <h2
         style={{
-          fontFamily: "var(--font-rajdhani)",
+          fontFamily: "var(--font-barlow-condensed)",
           fontWeight: 700,
           fontSize: showExpanded ? 14 : 12,
           letterSpacing: "0.08em",
@@ -249,7 +249,7 @@ function ExperimentalContent({
       {/* Category */}
       <div
         style={{
-          fontFamily: "var(--font-dm-sans)",
+          fontFamily: "var(--font-barlow)",
           fontSize: 8.5,
           letterSpacing: "0.08em",
           color: showExpanded ? project.color : "#4a4f5a",
@@ -264,7 +264,7 @@ function ExperimentalContent({
       {/* 1-line description — fades in on hover, no scroll-reveal */}
       <p
         style={{
-          fontFamily: "var(--font-dm-sans)",
+          fontFamily: "var(--font-barlow)",
           fontSize: 9.5,
           color: "#8a8f9a",
           lineHeight: 1.4,
@@ -331,7 +331,7 @@ function AcademicContent({
       <div style={{ minWidth: 0 }}>
         <h2
           style={{
-            fontFamily: "var(--font-rajdhani)",
+            fontFamily: "var(--font-barlow-condensed)",
             fontWeight: 700,
             fontSize: 11,
             letterSpacing: "0.07em",
@@ -348,7 +348,7 @@ function AcademicContent({
         </h2>
         <div
           style={{
-            fontFamily: "var(--font-dm-sans)",
+            fontFamily: "var(--font-barlow)",
             fontSize: 8,
             letterSpacing: "0.06em",
             color: showExpanded ? project.color : "#3a3f4a",

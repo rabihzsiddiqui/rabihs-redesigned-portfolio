@@ -12,12 +12,13 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import ContactButton from "@/components/contact/ContactButton";
 import { identity } from "@/lib/data";
+import { useIsMobile } from "@/lib/useMediaQuery";
 
 // ── ProfileCorner ─────────────────────────────────────────────────────────────
 
 function ProfileCorner() {
   const [open, setOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -27,15 +28,6 @@ function ProfileCorner() {
     { label: "LinkedIn", href: identity.linkedin },
     { label: "Resume", href: "/Rabih_Siddiqui_Resume.pdf" },
   ];
-
-  // Track mobile breakpoint (<768px)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   // Desktop: close when clicking outside (mobile uses backdrop instead)
   useEffect(() => {
@@ -71,11 +63,9 @@ function ProfileCorner() {
         left: "auto",
         minWidth: 200,
         maxWidth: "calc(100vw - 32px)",
-        background: "rgba(10,12,20,0.97)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
+        background: "var(--bg-solid)",
         border: "1px solid rgba(255,255,255,0.08)",
-        borderRadius: 10,
+        borderRadius: 4,
         padding: "14px 18px",
         opacity: open ? 1 : 0,
         transform: open ? "translateY(0)" : "translateY(-6px)",
@@ -88,11 +78,9 @@ function ProfileCorner() {
         top: "calc(100% + 10px)",
         left: 0,
         right: 0,
-        background: "rgba(10,12,20,0.97)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
+        background: "var(--bg-solid)",
         border: "1px solid rgba(255,255,255,0.08)",
-        borderRadius: 10,
+        borderRadius: 4,
         padding: "14px 18px",
         opacity: open ? 1 : 0,
         transform: open ? "translateY(0)" : "translateY(-6px)",
@@ -131,30 +119,30 @@ function ProfileCorner() {
           style={{
             display: "flex",
             alignItems: "stretch",
-            height: 38,
-            border: "1px solid rgba(0,212,255,0.2)",
-            borderRadius: 8,
+            height: 46,
+            border: "1px solid rgba(249,158,26,0.2)",
+            borderRadius: 4,
             overflow: "hidden",
             background: "transparent",
             cursor: "pointer",
             padding: 0,
             transition: "border-color 0.25s ease, box-shadow 0.25s ease",
-            boxShadow: open ? "0 0 16px rgba(0,212,255,0.12)" : "none",
+            boxShadow: open ? "0 0 16px rgba(249,158,26,0.12)" : "none",
           }}
         >
           {/* Avatar — object-position top keeps the face visible */}
-          <div style={{ width: 38, flexShrink: 0, position: "relative" }}>
+          <div style={{ width: 46, flexShrink: 0, position: "relative" }}>
             <Image
               src="/RabihVector.png"
               alt="Rabih Siddiqui"
               fill
-              sizes="38px"
+              sizes="46px"
               style={{ objectFit: "cover", objectPosition: "center top" }}
             />
           </div>
 
           {/* Divider — only shown alongside the name panel */}
-          <div className="hidden md:block" style={{ width: 1, background: "rgba(0,212,255,0.15)", flexShrink: 0 }} />
+          <div className="hidden md:block" style={{ width: 1, background: "rgba(249,158,26,0.15)", flexShrink: 0 }} />
 
           {/* Name section with Geisel background — hidden below md (768px) */}
           <div
@@ -193,11 +181,11 @@ function ProfileCorner() {
             >
               <div
                 style={{
-                  fontFamily: "var(--font-rajdhani)",
+                  fontFamily: "var(--font-barlow-condensed)",
                   fontWeight: 700,
-                  fontSize: 13,
-                  color: "#e8eaed",
-                  letterSpacing: "0.06em",
+                  fontSize: 16,
+                  color: "var(--text-primary)",
+                  letterSpacing: "0.03em",
                   lineHeight: 1.2,
                   whiteSpace: "nowrap",
                 }}
@@ -206,9 +194,9 @@ function ProfileCorner() {
               </div>
               <div
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 10,
-                  color: "#7a7f8a",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 13,
+                  color: "var(--text-muted)",
                   letterSpacing: "0.03em",
                   fontStyle: "italic",
                 }}
@@ -257,9 +245,9 @@ function ProfileCorner() {
             />
             <span
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 10,
-                color: "#5a5f6a",
+                fontFamily: "var(--font-barlow)",
+                fontSize: 13,
+                color: "var(--text-dim)",
               }}
             >
               {identity.status}
@@ -284,20 +272,20 @@ function ProfileLink({
   const style: React.CSSProperties = {
     display: "block",
     padding: "6px 0",
-    fontFamily: "var(--font-dm-sans)",
-    fontSize: 11,
-    color: "#7a7f8a",
+    fontFamily: "var(--font-barlow)",
+    fontSize: 14,
+    color: "var(--text-muted)",
     textDecoration: "none",
     textAlign: "center",
     textTransform: "uppercase",
-    letterSpacing: "0.1em",
+    letterSpacing: "0.03em",
     transition: "color 0.2s ease",
   };
   const handleMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.currentTarget.style.color = "#00d4ff";
+    e.currentTarget.style.color = "var(--accent)";
   };
   const handleMouseLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.currentTarget.style.color = "#7a7f8a";
+    e.currentTarget.style.color = "var(--text-muted)";
   };
 
   if (isExternal) {
@@ -339,7 +327,7 @@ export default function Header() {
   return (
     <header
       className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between"
-      style={{ height: 72, padding: "0 20px" }}
+      style={{ height: 72, padding: "0 clamp(20px, 4vw, 48px)" }}
     >
       {/* Brand */}
       <Link
@@ -351,13 +339,13 @@ export default function Header() {
           // Main route: wordmark at all screen sizes
           <span
             style={{
-              fontFamily: "var(--font-rajdhani)",
+              fontFamily: "var(--font-barlow-condensed)",
               fontWeight: 700,
               fontSize: 28,
-              color: "#e8eaed",
-              letterSpacing: "0.06em",
+              color: "var(--text-primary)",
+              letterSpacing: "0.03em",
               lineHeight: 1,
-              textShadow: "0 0 30px rgba(0,212,255,0.08)",
+              textShadow: "0 0 30px rgba(249,158,26,0.08)",
             }}
           >
             RABIH.APP
@@ -366,11 +354,11 @@ export default function Header() {
           // Sub-routes: muted wordmark only
           <span
             style={{
-              fontFamily: "var(--font-rajdhani)",
+              fontFamily: "var(--font-barlow-condensed)",
               fontWeight: 600,
-              fontSize: 14,
-              color: "#4a4f5a",
-              letterSpacing: "0.08em",
+              fontSize: 16,
+              color: "var(--text-dim)",
+              letterSpacing: "0.03em",
             }}
           >
             RABIH.APP

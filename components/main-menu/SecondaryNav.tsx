@@ -2,7 +2,6 @@
 
 // components/main-menu/SecondaryNav.tsx
 // External links row below primary nav: GITHUB, LINKEDIN, RESUME.
-// Rajdhani 600, 16px, very muted by default, brightens on hover.
 //
 // Entrance: stagger starting at 0.3s with 0.05s between items.
 // This matches the prototype timing: first secondary link at 0.3s, last at 0.4s.
@@ -28,36 +27,15 @@ const containerVariants = {
 
 export default function SecondaryNav() {
   return (
-    <motion.div
-      initial="initial"
-      animate="animate"
-      variants={containerVariants}
-      style={{ display: "flex", flexDirection: "column", gap: 4 }}
-    >
+    <motion.div className="menu-links" initial="initial" animate="animate" variants={containerVariants}>
       {LINKS.map((link) => (
         <motion.a
           key={link.label}
+          className="menu-link"
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
           variants={slideInItem}
-          style={{
-            fontFamily: "var(--font-rajdhani)",
-            fontWeight: 600,
-            fontSize: 16,
-            letterSpacing: "0.1em",
-            color: "#4a4f5a",
-            textDecoration: "none",
-            padding: "3px 0",
-            display: "block",
-            transition: "color 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#e8eaed";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#4a4f5a";
-          }}
         >
           {link.label}
         </motion.a>

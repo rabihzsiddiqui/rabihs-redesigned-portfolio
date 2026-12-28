@@ -1,5 +1,5 @@
 // app/page.tsx — Main menu (/)
-// Full-viewport, no scroll. Content vertically centered, left-aligned at 64px.
+// Full-viewport, no scroll. Menu on the left in wide windows, at the bottom in tall ones.
 // The layout wrapper in app/layout.tsx already handles header/status-bar padding,
 // so `h-full` here fills the remaining content area.
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <main className="flex h-full items-center" style={{ paddingLeft: "clamp(32px, 6vw, 64px)" }}>
+    <main className="menu">
       {/* Screen-reader heading — visually hidden, gives the page an h1 for a11y */}
       <h1 className="sr-only">Rabih Siddiqui — Portfolio</h1>
 
@@ -27,9 +27,7 @@ export default function HomePage() {
         <MainNav />
 
         {/* Secondary nav: GITHUB, LINKEDIN, RESUME */}
-        <div style={{ marginTop: 32 }}>
-          <SecondaryNav />
-        </div>
+        <SecondaryNav />
       </div>
     </main>
   );

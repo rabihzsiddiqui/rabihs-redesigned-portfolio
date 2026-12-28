@@ -12,5 +12,5 @@ import AnimatedBackground from "./AnimatedBackground";
 export default function BackgroundController() {
   const pathname = usePathname();
   const blurred = pathname.startsWith("/projects") || pathname.startsWith("/about");
-  return <AnimatedBackground blurred={blurred} />;
+  return <AnimatedBackground pathname={pathname} blurred={blurred} />;
 }

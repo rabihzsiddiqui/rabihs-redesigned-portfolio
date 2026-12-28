@@ -3,23 +3,10 @@
 // components/projects/CategoryCard.tsx
 // Level-1 category selection card for the /projects two-level browser.
 //
-// Desktop: 300×400px card with centered icon, name, subtitle, count.
-// Mobile:  ~90px horizontal pill — icon left, text right.
-//
-// Hover: scale(1.025), border shifts to accent color, bottom glow bar.
-// All SVG icons are 64×64, monoline, stroke-only, currentColor.
+// Wide: a tall colour tile with the icon as artwork and a name plate below.
+// Mobile: the same tile laid on its side. Styles are in globals.css (.tile).
 
-import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function hexToRgb(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `${r},${g},${b}`;
-}
 
 // ── Category icons ───────────────────────────────────────────────────────────
 
@@ -105,7 +92,7 @@ export interface CategoryDef {
 }
 
 export const CATEGORY_DEFS: CategoryDef[] = [
-  { id: "tools",       name: "TOOLS",       subtitle: "Simple, browser-based utilities",    count: 6, color: "#00d4ff" },
+  { id: "tools",       name: "TOOLS",       subtitle: "Simple, browser-based utilities",    count: 6, color: "#4fa8ff" },
   { id: "experiments", name: "EXPERIMENTS", subtitle: "Prototypes in active development",    count: 5, color: "#a78bfa", badge: "NEW" },
   { id: "research",    name: "RESEARCH",    subtitle: "Academic and conceptual design work", count: 2, color: "#fbbf24" },
 ];
@@ -143,244 +130,24 @@ interface CategoryCardProps {
 }
 
 export default function CategoryCard({ category, onClick, isMobile = false }: CategoryCardProps) {
-  const [hovered, setHovered] = useState(false);
-  const rgb = hexToRgb(category.color);
-
   return (
     <motion.button
+      type="button"
+      className="tile"
       variants={categoryCardVariant}
-      aria-label={`${category.name} — ${category.count} projects`}
+      aria-label={`${category.name}, ${category.count} projects`}
       onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      whileHover={{ scale: isMobile ? 1 : 1.025 }}
+      whileHover={{ scale: isMobile ? 1 : 1.03 }}
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
-      style={{
-        width: isMobile ? "100%" : 300,
-        height: isMobile ? 92 : 400,
-        borderRadius: isMobile ? 10 : 14,
-        overflow: "hidden",
-        cursor: "pointer",
-        position: "relative",
-        flexShrink: 0,
-        background: "none",
-        border: "none",
-        padding: 0,
-      }}
+      style={{ "--tile": category.color } as React.CSSProperties}
     >
-      {/* Background */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: hovered
-            ? `linear-gradient(${isMobile ? "135deg" : "180deg"}, rgba(${rgb},0.18) 0%, rgba(${rgb},0.06) 50%, rgba(10,12,20,0.95) 100%)`
-            : "rgba(12,16,28,0.72)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          transition: "background 0.4s ease",
-        }}
-      />
-
-      {/* Border + outer glow */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: isMobile ? 10 : 14,
-          border: hovered
-            ? `1.5px solid rgba(${rgb},0.55)`
-            : "1px solid rgba(255,255,255,0.08)",
-          boxShadow: hovered
-            ? `0 0 48px rgba(${rgb},0.14), inset 0 0 24px rgba(${rgb},0.04)`
-            : "none",
-          transition: "border-color 0.35s ease, box-shadow 0.35s ease",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Badge — top-right corner. "NEW" uses a prominent amber style; others use the subtle tinted style. */}
-      {category.badge && (
-        category.badge === "NEW" ? (
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: 10,
-              right: 10,
-              zIndex: 10,
-              fontFamily: "var(--font-dm-sans)",
-              fontWeight: 700,
-              fontSize: 9,
-              letterSpacing: "0.12em",
-              color: "#000",
-              background: "#f59e0b",
-              borderRadius: 4,
-              padding: "3px 8px",
-              boxShadow: "0 0 12px rgba(245,158,11,0.7), 0 0 28px rgba(245,158,11,0.25)",
-            }}
-          >
-            NEW
-          </div>
-        ) : (
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: 10,
-              right: 10,
-              zIndex: 10,
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 8,
-              letterSpacing: "0.12em",
-              color: category.color,
-              background: `rgba(${rgb},0.1)`,
-              border: `1px solid rgba(${rgb},0.22)`,
-              borderRadius: 3,
-              padding: "2px 5px",
-            }}
-          >
-            {category.badge}
-          </div>
-        )
-      )}
-
-      {/* Bottom accent glow bar */}
-      {hovered && !isMobile && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: -2,
-            left: "15%",
-            right: "15%",
-            height: 3,
-            borderRadius: 2,
-            background: category.color,
-            boxShadow: `0 0 24px ${category.color}80, 0 0 60px ${category.color}28`,
-          }}
-        />
-      )}
-
-      {/* Card content */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          height: "100%",
-          display: "flex",
-          flexDirection: isMobile ? "row" : "column",
-          alignItems: "center",
-          justifyContent: isMobile ? "flex-start" : "center",
-          padding: isMobile ? "0 20px" : "0 28px",
-          gap: isMobile ? 18 : 0,
-          textAlign: "center",
-        }}
-      >
-        {/* Icon */}
-        <div
-          style={{
-            color: hovered ? category.color : "#3a3f4a",
-            transition: "color 0.35s ease, filter 0.35s ease",
-            filter: hovered ? `drop-shadow(0 0 14px ${category.color}55)` : "none",
-            marginBottom: isMobile ? 0 : 28,
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {ICONS[category.id]}
-        </div>
-
-        {/* Text group */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: isMobile ? "flex-start" : "center",
-          }}
-        >
-          {/* Count — desktop only, above name */}
-          {!isMobile && (
-            <div
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 10,
-                letterSpacing: "0.14em",
-                color: hovered ? `rgba(${rgb},0.85)` : "#2a2f3a",
-                marginBottom: 14,
-                transition: "color 0.35s ease",
-              }}
-            >
-              {category.count} PROJECTS
-            </div>
-          )}
-
-          {/* Divider — desktop only */}
-          {!isMobile && (
-            <div
-              aria-hidden="true"
-              style={{
-                width: hovered ? "80%" : "48%",
-                height: 1,
-                background: hovered
-                  ? `linear-gradient(90deg, transparent, ${category.color}55, transparent)`
-                  : "rgba(255,255,255,0.06)",
-                marginBottom: 16,
-                alignSelf: "center",
-                transition: "width 0.4s ease, background 0.4s ease",
-              }}
-            />
-          )}
-
-          {/* Category name */}
-          <h2
-            style={{
-              fontFamily: "var(--font-rajdhani)",
-              fontWeight: 700,
-              fontSize: isMobile ? 15 : 24,
-              letterSpacing: "0.1em",
-              color: hovered ? "#ffffff" : "#7a7f8a",
-              margin: 0,
-              lineHeight: 1.2,
-              transition: "color 0.35s ease",
-            }}
-          >
-            {category.name}
-          </h2>
-
-          {/* Subtitle */}
-          <div
-            style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: isMobile ? 10 : 12,
-              letterSpacing: "0.04em",
-              color: hovered ? "#9ca0ab" : "#4a4f5a",
-              marginTop: isMobile ? 2 : 8,
-              transition: "color 0.35s ease",
-            }}
-          >
-            {category.subtitle}
-          </div>
-
-          {/* Count — mobile only, under subtitle */}
-          {isMobile && (
-            <div
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 9,
-                letterSpacing: "0.1em",
-                color: hovered ? `rgba(${rgb},0.8)` : "#2a2f3a",
-                marginTop: 3,
-                transition: "color 0.35s ease",
-              }}
-            >
-              {category.count} PROJECTS
-            </div>
-          )}
-        </div>
-      </div>
+      <span className="tile-art">{ICONS[category.id]}</span>
+      <span className="tile-plate">
+        <span className="tile-name">{category.name}</span>
+        <span className="tile-note">{category.subtitle}</span>
+        <span className="tile-count">{category.count} projects</span>
+      </span>
+      {category.badge && <span className="tile-badge">{category.badge}</span>}
     </motion.button>
   );
 }

@@ -30,10 +30,8 @@ export default function StatusBar() {
       aria-label="Portfolio status"
       style={{
         height: 36,
-        padding: "0 32px",
+        padding: "0 clamp(20px, 4vw, 48px)",
         background: "rgba(6,8,13,0.5)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
         borderTop: "1px solid rgba(255,255,255,0.04)",
       }}
     >
@@ -41,10 +39,10 @@ export default function StatusBar() {
       <div className="flex items-center" style={{ gap: 16 }}>
         <span
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 10,
-            color: "#2a2f3a",
-            letterSpacing: "0.1em",
+            fontFamily: "var(--font-barlow)",
+            fontSize: 13,
+            color: "var(--text-dim)",
+            letterSpacing: "0.03em",
           }}
         >
           PORTFOLIO v4.0
@@ -59,10 +57,10 @@ export default function StatusBar() {
         />
         <span
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 10,
-            color: "#2a2f3a",
-            letterSpacing: "0.06em",
+            fontFamily: "var(--font-barlow)",
+            fontSize: 13,
+            color: "var(--text-dim)",
+            letterSpacing: "0.03em",
           }}
         >
           DESIGN + DEVELOPMENT
@@ -73,11 +71,11 @@ export default function StatusBar() {
       <time
         aria-label={`Current time: ${time}`}
         style={{
-          fontFamily: "var(--font-rajdhani)",
-          fontSize: 12,
+          fontFamily: "var(--font-barlow-condensed)",
+          fontSize: 15,
           fontWeight: 600,
-          color: "#2a2f3a",
-          letterSpacing: "0.08em",
+          color: "var(--text-dim)",
+          letterSpacing: "0.03em",
           fontVariantNumeric: "tabular-nums",
         }}
       >

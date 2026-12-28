@@ -16,7 +16,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { projects } from "@/lib/data";
-import { useIsMobile } from "@/lib/useMediaQuery";
+import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 import CategoryCard, { CATEGORY_DEFS, categoryCardVariant, type CategoryId } from "./CategoryCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
 import BackButton from "@/components/layout/BackButton";
@@ -168,7 +168,7 @@ function ProjectGrid({
           <ProjectCard
             key={project.slug}
             project={project}
-            cardHeight={300}
+            cardHeight={350}
             badge={BADGES[project.slug]}
             highlight={HIGHLIGHT_SLUGS.has(project.slug)}
           />
@@ -224,7 +224,7 @@ function ProjectGrid({
                 <ProjectCard
                   project={project}
                   cardHeight={164}
-                  hoverHeight={240}
+                  hoverHeight={286}
                   restWidth={STACK_HOVER_W}
                   hoverWidth={STACK_HOVER_W}
                 />
@@ -306,6 +306,8 @@ export default function ProjectBrowser() {
   );
   const router = useRouter();
   const isMobile = useIsMobile();
+  // The full card row is about 900px wide. Below that it becomes a swipeable row.
+  const scrollCards = useMediaQuery("(max-width: 959px)");
 
   const handleBack = useCallback(() => setSelected(null), []);
 
@@ -337,11 +339,11 @@ export default function ProjectBrowser() {
       <div style={{ display: "flex", alignItems: "flex-end", gap: 20, marginBottom: isMobile ? 16 : 0 }}>
         <h1
           style={{
-            fontFamily: "var(--font-rajdhani)",
+            fontFamily: "var(--font-barlow-condensed)",
             fontWeight: 700,
             fontSize: "clamp(36px, 5vw, 56px)",
             fontStyle: "italic",
-            color: "#e8eaed",
+            color: "var(--text-primary)",
             letterSpacing: "0.02em",
             lineHeight: 1,
             margin: 0,
@@ -372,12 +374,12 @@ export default function ProjectBrowser() {
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 11,
-                  letterSpacing: "0.06em",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 14,
+                  letterSpacing: "0.03em",
                 }}
               >
-                <span style={{ color: "#3a3f4a" }}>›</span>
+                <span style={{ color: "var(--text-dim)" }}>›</span>
                 <span style={{ color: selectedCat.color }}>{selectedCat.name}</span>
               </motion.div>
             ) : (
@@ -388,10 +390,10 @@ export default function ProjectBrowser() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 11,
-                  color: "#3a3f4a",
-                  letterSpacing: "0.06em",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 14,
+                  color: "var(--text-dim)",
+                  letterSpacing: "0.03em",
                 }}
               >
                 {projects.length} PROJECTS
@@ -409,14 +411,14 @@ export default function ProjectBrowser() {
           alignItems: "center",
           justifyContent: "center",
           minHeight: 0,
-          overflow: isMobile ? "hidden" : undefined,
+          overflow: scrollCards ? "hidden" : undefined,
         }}
       >
         <AnimatePresence mode="wait">
           {!selected ? (
             <CategoryGrid key="categories" onSelect={setSelected} isMobile={isMobile} />
           ) : (
-            <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={isMobile} />
+            <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={scrollCards} />
           )}
         </AnimatePresence>
       </div>

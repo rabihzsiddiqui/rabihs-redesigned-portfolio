@@ -62,11 +62,11 @@ export default async function ProjectDetailPage({
       <div style={{ marginBottom: 20 }}>
         <h1
           style={{
-            fontFamily: "var(--font-rajdhani)",
+            fontFamily: "var(--font-barlow-condensed)",
             fontWeight: 700,
             fontSize: "clamp(30px, 5vw, 48px)",
             fontStyle: "italic",
-            color: "#e8eaed",
+            color: "var(--text-primary)",
             letterSpacing: "0.02em",
             lineHeight: 1,
             margin: 0,
@@ -91,20 +91,20 @@ export default async function ProjectDetailPage({
             <div className="flex items-center" style={{ gap: 6 }}>
               <span
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 10,
-                  color: "#4a4f5a",
-                  letterSpacing: "0.1em",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 13,
+                  color: "var(--text-dim)",
+                  letterSpacing: "0.03em",
                 }}
               >
                 YEAR
               </span>
               <span
                 style={{
-                  fontFamily: "var(--font-rajdhani)",
+                  fontFamily: "var(--font-barlow-condensed)",
                   fontWeight: 600,
-                  fontSize: 14,
-                  color: "#9ca0ab",
+                  fontSize: 16,
+                  color: "var(--text-body)",
                   letterSpacing: "0.04em",
                 }}
               >
@@ -121,20 +121,20 @@ export default async function ProjectDetailPage({
             <div className="flex items-center" style={{ gap: 6 }}>
               <span
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 10,
-                  color: "#4a4f5a",
-                  letterSpacing: "0.1em",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 13,
+                  color: "var(--text-dim)",
+                  letterSpacing: "0.03em",
                 }}
               >
                 TYPE
               </span>
               <span
                 style={{
-                  fontFamily: "var(--font-rajdhani)",
+                  fontFamily: "var(--font-barlow-condensed)",
                   fontWeight: 600,
-                  fontSize: 14,
-                  color: "#9ca0ab",
+                  fontSize: 16,
+                  color: "var(--text-body)",
                   letterSpacing: "0.04em",
                 }}
               >
@@ -153,9 +153,9 @@ export default async function ProjectDetailPage({
                 <span
                   key={tag}
                   style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 10,
-                    color: "#5a5f6a",
+                    fontFamily: "var(--font-barlow)",
+                    fontSize: 13,
+                    color: "var(--text-dim)",
                     background: "rgba(255,255,255,0.04)",
                     border: "1px solid rgba(255,255,255,0.06)",
                     borderRadius: 4,
@@ -171,13 +171,12 @@ export default async function ProjectDetailPage({
 
           {/* Action buttons */}
           {actionLinks.length > 0 && (
-            <div className="flex flex-wrap" style={{ gap: 10, marginBottom: 32 }}>
+            <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 32, paddingLeft: 6 }}>
               {actionLinks.map((link) => (
                 <ActionLink
                   key={link.label}
                   href={link.href}
                   label={link.label}
-                  accent={project.color}
                 />
               ))}
             </div>
@@ -186,21 +185,19 @@ export default async function ProjectDetailPage({
           {/* Description panel */}
           <div
             style={{
-              background: "rgba(12,14,22,0.6)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
+              background: "var(--bg-panel)",
               border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 10,
+              borderRadius: 4,
               padding: "22px 26px",
             }}
           >
             <div
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 10,
+                fontFamily: "var(--font-barlow)",
+                fontSize: 13,
                 fontWeight: 500,
-                letterSpacing: "0.15em",
-                color: "#5a5f6a",
+                letterSpacing: "0.03em",
+                color: "var(--text-dim)",
                 marginBottom: 14,
               }}
             >
@@ -208,9 +205,9 @@ export default async function ProjectDetailPage({
             </div>
             <p
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 14,
-                color: "#b0b4be",
+                fontFamily: "var(--font-barlow)",
+                fontSize: 16,
+                color: "var(--text-body)",
                 lineHeight: 1.75,
                 margin: 0,
               }}
@@ -225,14 +222,14 @@ export default async function ProjectDetailPage({
               marginTop: 24,
               padding: "18px 24px",
               border: "1px dashed rgba(255,255,255,0.05)",
-              borderRadius: 10,
+              borderRadius: 4,
             }}
           >
             <p
               style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 12,
-                color: "#2a2f3a",
+                fontFamily: "var(--font-barlow)",
+                fontSize: 15,
+                color: "var(--text-dim)",
                 margin: 0,
                 letterSpacing: "0.04em",
               }}

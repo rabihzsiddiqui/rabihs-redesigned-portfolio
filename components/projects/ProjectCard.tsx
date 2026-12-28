@@ -209,19 +209,27 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
   const currentHeight = hovered && !isMobile && hoverHeight ? hoverHeight : cardHeight;
   const showExpanded = hovered && !isMobile;
 
-  const iconSize = compact ? 36 : 48;
+  // Where the colour artwork stops and the name plate begins
+  const artEnd = showExpanded ? (compact ? "31%" : "27%") : compact ? "56%" : isMobile ? "38%" : "68%";
+
+  const iconSize = compact ? 52 : 76;
 
   return (
-    <motion.article
+    <motion.div
       variants={cardEnterVariant}
-      aria-label={`${project.name} — ${project.category}`}
+      aria-label={`${project.name}, ${project.category}`}
       onClick={() => router.push(`/projects/${project.slug}`)}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter") router.push(`/projects/${project.slug}`); }}
+      onFocus={(e) => { if (!isMobile && e.currentTarget.matches(":focus-visible")) setHovered(true); }}
+      onBlur={() => setHovered(false)}
       onMouseEnter={() => { if (!isMobile) setHovered(true); }}
       onMouseLeave={() => setHovered(false)}
       style={{
         width: currentWidth,
         height: currentHeight,
-        borderRadius: 12,
+        borderRadius: 4,
         overflow: "hidden",
         cursor: "pointer",
         position: "relative",
@@ -235,11 +243,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         style={{
           position: "absolute",
           inset: 0,
-          background: showExpanded
-            ? `linear-gradient(180deg, rgba(${rgb},0.2) 0%, rgba(${rgb},0.05) 50%, rgba(10,12,20,0.95) 100%)`
-            : "rgba(12,16,28,0.7)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
+          background: `linear-gradient(180deg, transparent ${artEnd}, #1b2a55 ${artEnd}), linear-gradient(115deg, rgba(${rgb},0.78) 46%, rgba(${rgb},0.56) 46%), #14204a`,
           transition: "background 0.4s ease",
         }}
       />
@@ -249,9 +253,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         style={{
           position: "absolute",
           inset: 0,
-          borderRadius: 12,
+          borderRadius: 4,
           border: showExpanded
-            ? `1.5px solid rgba(${rgb},0.4)`
+            ? "2px solid #ffffff"
             : "1px solid rgba(255,255,255,0.06)",
           transition: "border-color 0.35s ease",
           pointerEvents: "none",
@@ -267,9 +271,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             top: 8,
             right: 8,
             zIndex: 10,
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 8,
-            letterSpacing: "0.12em",
+            fontFamily: "var(--font-barlow)",
+            fontSize: 12,
+            letterSpacing: "0.03em",
             color: project.color,
             background: `rgba(${rgb},0.1)`,
             border: `1px solid rgba(${rgb},0.22)`,
@@ -290,36 +294,18 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             top: 8,
             right: 8,
             zIndex: 10,
-            fontFamily: "var(--font-dm-sans)",
+            fontFamily: "var(--font-barlow)",
             fontWeight: 700,
-            fontSize: 9,
-            letterSpacing: "0.12em",
-            color: "#000",
-            background: "#f59e0b",
+            fontSize: 12,
+            letterSpacing: "0.03em",
+            color: "var(--text-on-accent)",
+            background: "#ffffff",
             borderRadius: 4,
             padding: "3px 8px",
-            boxShadow: "0 0 12px rgba(245,158,11,0.7), 0 0 28px rgba(245,158,11,0.25)",
           }}
         >
           NEW
         </div>
-      )}
-
-      {/* Accent glow bar */}
-      {showExpanded && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: -2,
-            left: "10%",
-            right: "10%",
-            height: compact ? 2 : 3,
-            borderRadius: 2,
-            background: project.color,
-            boxShadow: `0 0 ${compact ? 12 : 16}px ${project.color}60, 0 0 ${compact ? 28 : 40}px ${project.color}20`,
-          }}
-        />
       )}
 
       {/* Card content */}
@@ -341,11 +327,10 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {/* Icon */}
         <div
           style={{
-            color: showExpanded ? project.color : isMobile ? "#7a7f8a" : "#4a4f5a",
+            color: "#ffffff",
             transition: "color 0.35s ease, transform 0.35s ease, filter 0.35s ease",
             marginBottom: showExpanded ? (compact ? 6 : 16) : (compact ? 10 : 24),
             transform: showExpanded ? "scale(1.1)" : "scale(1)",
-            filter: showExpanded ? `drop-shadow(0 0 ${compact ? 6 : 8}px ${project.color}40)` : "none",
             flex: showExpanded ? "0 0 auto" : "1 1 auto",
             display: "flex",
             alignItems: "center",
@@ -355,30 +340,17 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
           {scaleIcon(PROJECT_ICONS[project.slug] ?? null, iconSize)}
         </div>
 
-        {/* Divider */}
-        <div
-          aria-hidden="true"
-          style={{
-            width: showExpanded ? "70%" : "40%",
-            height: 1,
-            background: showExpanded
-              ? `linear-gradient(90deg, transparent, ${project.color}40, transparent)`
-              : "rgba(255,255,255,0.06)",
-            marginBottom: compact ? 8 : 16,
-            transition: "width 0.35s ease, background 0.35s ease",
-          }}
-        />
-
         {/* Project name */}
         <h2
           style={{
-            fontFamily: "var(--font-rajdhani)",
+            fontFamily: "var(--font-barlow-condensed)",
             fontWeight: 700,
+            fontStyle: "italic",
             fontSize: showExpanded
-              ? compact ? 17 : 22
-              : isMobile ? 16 : compact ? 13 : 15,
-            letterSpacing: "0.08em",
-            color: showExpanded ? "#ffffff" : "#9ca0ab",
+              ? compact ? 24 : 30
+              : isMobile ? 26 : compact ? 21 : 23,
+            letterSpacing: "0.03em",
+            color: "#ffffff",
             margin: 0,
             lineHeight: 1.2,
             transition: "font-size 0.35s ease, color 0.35s ease",
@@ -390,13 +362,12 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {/* Category */}
         <div
           style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 10,
-            letterSpacing: "0.08em",
-            color: showExpanded ? project.color : "#4a4f5a",
+            fontFamily: "var(--font-barlow)",
+            fontSize: 13,
+            letterSpacing: "0.03em",
+            color: "var(--text-body)",
             marginTop: 4,
             transition: "color 0.3s ease",
-            opacity: showExpanded ? 1 : 0.7,
           }}
         >
           {project.category}
@@ -406,9 +377,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {isMobile ? (
           <p
             style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 11,
-              color: "#7a7f8a",
+              fontFamily: "var(--font-barlow)",
+              fontSize: 14,
+              color: "var(--text-muted)",
               lineHeight: 1.6,
               margin: "12px 0 0 0",
             }}
@@ -424,9 +395,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
                 animate={{ opacity: 1, transition: { duration: 0.22, delay: 0.38 } }}
                 exit={{ opacity: 0, transition: { duration: 0 } }}
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: compact ? 10.5 : 11,
-                  color: "#9ca0ab",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: 14,
+                  color: "var(--text-body)",
                   lineHeight: compact ? 1.5 : 1.6,
                   margin: compact ? "8px 0 0 0" : "14px 0 0 0",
                 }}
@@ -455,9 +426,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
               <span
                 key={tag}
                 style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: compact ? 9 : 10,
-                  color: "#6a6f7a",
+                  fontFamily: "var(--font-barlow)",
+                  fontSize: compact ? 12 : 13,
+                  color: "var(--text-dim)",
                   background: "rgba(255,255,255,0.04)",
                   border: "1px solid rgba(255,255,255,0.06)",
                   borderRadius: 4,
@@ -483,10 +454,10 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                fontFamily: "var(--font-rajdhani)",
+                fontFamily: "var(--font-barlow-condensed)",
                 fontWeight: 600,
-                fontSize: compact ? 10 : 11,
-                letterSpacing: "0.1em",
+                fontSize: compact ? 13 : 14,
+                letterSpacing: "0.03em",
                 color: project.color,
               }}
             >
@@ -509,10 +480,10 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
           <div
             style={{
               marginTop: 8,
-              fontFamily: "var(--font-rajdhani)",
+              fontFamily: "var(--font-barlow-condensed)",
               fontWeight: 600,
-              fontSize: 10,
-              letterSpacing: "0.1em",
+              fontSize: 13,
+              letterSpacing: "0.03em",
               color: project.color,
               opacity: 0.7,
             }}
@@ -521,6 +492,6 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
           </div>
         )}
       </div>
-    </motion.article>
+    </motion.div>
   );
 }

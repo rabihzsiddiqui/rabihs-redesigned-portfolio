@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Rajdhani, DM_Sans } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
 import BackgroundController from "@/components/background/BackgroundController";
@@ -8,17 +8,18 @@ import StatusBar from "@/components/layout/StatusBar";
 import MotionProvider from "@/components/layout/MotionProvider";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 
-const rajdhani = Rajdhani({
-  variable: "--font-rajdhani",
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#0a1330",
 };
 
 export default function RootLayout({
@@ -72,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${rajdhani.variable} ${dmSans.variable} h-full`}
+      className={`${barlowCondensed.variable} ${barlow.variable} h-full`}
     >
       <body className="h-full overflow-hidden antialiased">
         <MotionProvider>
