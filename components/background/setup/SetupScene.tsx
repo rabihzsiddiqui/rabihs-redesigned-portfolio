@@ -63,6 +63,7 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
     let quality = Math.min(window.devicePixelRatio || 1, 1.75);
     let stills = motion.matches;
     let slowFrames = 0;
+    let softFrames = 0;
     let measured = 0;
 
     const pointer = { x: 0, y: 0 };
@@ -132,26 +133,37 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
       setup!.animate(clock);
       setup!.mainScreen.update(getSceneFocus(), dt, false);
       draw();
-      watchSpeed(elapsed);
+      watchSpeed(elapsed, onSubpage);
     }
 
     // Judge speed over 24 frames at a time.
-    function watchSpeed(elapsed: number) {
+    // Below 24 fps: lower the resolution, then settle into stills.
+    // Below 42 fps on the menu: only trim the extra sharpness of dense screens.
+    function watchSpeed(elapsed: number, onSubpage: boolean) {
       measured++;
-      if (elapsed > 42) slowFrames++;
+      if (elapsed > (onSubpage ? 62 : 42)) slowFrames++;
+      if (!onSubpage && elapsed > 24) softFrames++;
       if (measured < 24) return;
       const struggling = slowFrames > 14;
+      const uneven = softFrames > 14;
       measured = 0;
       slowFrames = 0;
-      if (!struggling) return;
-      if (quality > 0.8) {
-        quality = Math.max(0.75, quality * 0.7);
-        renderer.setPixelRatio(quality);
-      } else {
+      softFrames = 0;
+      if (struggling && quality <= 0.8) {
         stills = true;
         stop();
         still();
+      } else if (struggling) {
+        setQuality(Math.max(0.75, quality * 0.7));
+      } else if (uneven && quality > 1) {
+        setQuality(Math.max(1, quality * 0.8));
       }
+    }
+
+    function setQuality(next: number) {
+      quality = next;
+      renderer.setPixelRatio(quality);
+      draw(); // Resizing clears the canvas, so repaint before the browser shows it
     }
 
     function stop() {
