@@ -210,7 +210,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
   const showExpanded = hovered && !isMobile;
 
   // Where the colour artwork stops and the name plate begins
-  const artEnd = showExpanded ? (compact ? "31%" : "27%") : compact ? "56%" : isMobile ? "38%" : "68%";
+  const artEnd = showExpanded ? (compact ? "25%" : "27%") : compact ? "56%" : isMobile ? "38%" : "68%";
 
   const iconSize = compact ? 52 : 76;
 
