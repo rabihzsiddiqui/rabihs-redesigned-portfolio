@@ -50,7 +50,7 @@ export const experiences: Experience[] = [
     type: "On assignment at Meta",
     period: "Oct 2026 - Present",
     description:
-      "Coordinate physical access, on-site technician, shipping, and hardware-replacement requests for network infrastructure at third-party data centers across North America and international regions. Completed 300 tickets before finishing training, triaging against response-time targets and working with engineering teams and vendors to resolve blockers. Built an interactive onboarding guide, a web app with step-by-step walkthroughs, to help new coordinators learn the request process. Recognized by a manager.",
+      "Coordinate physical access, on-site technician, shipping, and hardware-replacement requests for network infrastructure at third-party data centers across North America and international regions. Completed 300 tickets before finishing training, triaging against response-time targets and working with engineering teams and vendors to resolve blockers. Created tools and automations to ease the coordinator workload. Built an interactive onboarding guide, a web app with step-by-step walkthroughs, to help new coordinators learn the request process. Recognized by a manager.",
     tags: ["Project Coordination", "Data Centers", "Triage", "Vendor Management"],
   },
   {
