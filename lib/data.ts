@@ -452,23 +452,3 @@ export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "researc
   "restaurant-rating-analysis": "research",
   visa:                       "research",
 };
-
-// ── Certificates (in progress) ─────────────────────────────
-
-export const certificates = [
-  {
-    name: "Google UX Design",
-    provider: "Google",
-    status: "In progress",
-  },
-  {
-    name: "Meta Front-End Development",
-    provider: "Meta",
-    status: "In progress",
-  },
-  {
-    name: "IBM Mobile App Development",
-    provider: "IBM",
-    status: "In progress",
-  },
-];
