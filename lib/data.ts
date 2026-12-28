@@ -452,3 +452,8 @@ export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "researc
   "restaurant-rating-analysis": "research",
   visa:                       "research",
 };
+
+// ── Certificates ───────────────────────────────────────────
+// The About page hides this section while the list is empty.
+
+export const certificates: { name: string; provider: string; status: string }[] = [];

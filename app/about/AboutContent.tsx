@@ -19,6 +19,7 @@ import {
   about,
   experiences,
   toolkit,
+  certificates,
   education,
   projects,
 } from "@/lib/data";
@@ -322,6 +323,70 @@ function OverviewTab() {
           {about.currently}
         </p>
       </div>
+
+      {/* Certificates */}
+      {certificates.length > 0 && (
+        <div
+          style={{
+            background: "rgba(12,14,22,0.6)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.06)",
+            borderRadius: 10,
+            padding: "18px 26px",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "var(--font-dm-sans)",
+              fontSize: 10,
+              fontWeight: 500,
+              letterSpacing: "0.15em",
+              color: "#5a5f6a",
+              marginBottom: 14,
+            }}
+          >
+            IN PROGRESS
+          </div>
+          <div className="flex flex-col" style={{ gap: 10 }}>
+            {certificates.map((cert) => (
+              <div key={cert.name} className="flex items-center justify-between">
+                <div>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-dm-sans)",
+                      fontSize: 13,
+                      color: "#c8cad0",
+                    }}
+                  >
+                    {cert.name}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-dm-sans)",
+                      fontSize: 11,
+                      color: "#4a4f5a",
+                      marginLeft: 8,
+                    }}
+                  >
+                    {cert.provider}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: "var(--font-dm-sans)",
+                    fontSize: 10,
+                    color: "#00d4ff",
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  {cert.status.toUpperCase()}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
