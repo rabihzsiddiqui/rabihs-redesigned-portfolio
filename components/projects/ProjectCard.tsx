@@ -220,6 +220,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
   return (
     <motion.div
       variants={cardEnterVariant}
+      data-tone={project.color}
       aria-label={`${project.name}, ${project.category}`}
       onClick={() => router.push(`/projects/${project.slug}`)}
       role="link"

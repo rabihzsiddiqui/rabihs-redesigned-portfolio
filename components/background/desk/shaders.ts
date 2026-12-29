@@ -1,17 +1,60 @@
 // components/background/desk/shaders.ts
-// GLSL for the desk. Every colour in here is already a display colour, except in
-// the wall shader, which mixes light first and then applies the film curve that
-// the renders used.
+// GLSL for the desk. Colours in here are display colours, ready for the screen. Only
+// the light of the LED strip is worked out as light, and then goes through the same
+// film curve as the renders.
 
-/** Objects: the path-traced picture, thrown onto plain geometry from where it was taken. */
+import { DESK } from "./deskData";
+import { daylightShader, LEDS } from "./strip";
+
+const number = (value: number) => value.toFixed(6);
+const vector = (values: readonly number[]) => `vec${values.length}(${values.map(number).join(", ")})`;
+
+/** The strip: where its groups of LEDs are (x, y, distance to the wall) and what they give off. */
+const stripUniforms = /* glsl */ `
+  uniform vec3 uLeds[${LEDS}];
+  uniform vec3 uLight[${LEDS}];
+`;
+const [LEFT, TOP] = DESK.strip.sides;
+/** Colour of the wall under the strip. Strips like this one can be told the colour of the wall, to make up for it.
+    This one was, so an orange screen gives an orange wall even though the paint is blue. */
+const [r, g, b] = DESK.wall.paint;
+const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const PAINT = DESK.wall.paint.map((value) => value * 0.25 + grey * 0.75);
+const [x0, x1, y0, y1] = DESK.wall.area;
+/** Adds something to the left side, the top or the right side, depending on the group. */
+const addToSide = (what: string) => `if (i < ${LEFT}) vLeft += ${what}; else if (i < ${LEFT + TOP}) vTop += ${what}; else vRight += ${what};`;
+
+/** Objects: the path-traced picture, thrown onto plain geometry from where it was taken.
+    With LIT, plus the light of the strip. */
 export const plateVertex = /* glsl */ `
   uniform mat4 uPlate;
   uniform float uPush;
   varying vec4 vPlate;
+  #ifdef LIT
+    ${stripUniforms}
+    varying vec3 vLeft;
+    varying vec3 vTop;
+    varying vec3 vRight;
+  #endif
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     vPlate = uPlate * world;
     gl_Position = projectionMatrix * vec4((viewMatrix * world).xyz * uPush, 1.0);
+    #ifdef LIT
+      // Each side has one colour here: a mix in which the nearest LEDs count the most
+      vLeft = vTop = vRight = vec3(0.0);
+      vec3 total = vec3(0.0);
+      for (int i = 0; i < ${LEDS}; i++) {
+        vec3 away = vec3(uLeds[i].xy, ${number(DESK.wall.z)} + uLeds[i].z) - world.xyz;
+        float near = 1.0 / (4.0 + dot(away, away));
+        near *= near;
+        ${addToSide("uLight[i] * near")}
+        total += near * vec3(i < ${LEFT}, i >= ${LEFT} && i < ${LEFT + TOP}, i >= ${LEFT + TOP});
+      }
+      vLeft /= total.x;
+      vTop /= total.y;
+      vRight /= total.z;
+    #endif
   }
 `;
 
@@ -19,10 +62,29 @@ export const plateFragment = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec4 uRect;
   varying vec4 vPlate;
+  #ifdef LIT
+    uniform sampler2D uLit;    // four pictures: what the left side, the top and the right side add, and bare colours
+    uniform float uReach;      // brightest value stored in the first three
+    varying vec3 vLeft;
+    varying vec3 vTop;
+    varying vec3 vRight;
+  #endif
   void main() {
     vec2 uv = (vPlate.xy / vPlate.w - uRect.xy) / uRect.zw;
-    vec4 color = texture2D(uMap, vec2(uv.x, 1.0 - uv.y));
+    uv.y = 1.0 - uv.y;
+    vec4 color = texture2D(uMap, uv);
     if (color.a < 0.006) discard;
+    #ifdef LIT
+      vec2 at = clamp(uv, 0.004, 0.996) * 0.5;
+      vec3 sides = vec3(texture2D(uLit, at).r, texture2D(uLit, at + vec2(0.5, 0.0)).r, texture2D(uLit, at + vec2(0.0, 0.5)).r);
+      sides = pow(sides, vec3(2.2)) * uReach;
+      vec3 bare = pow(texture2D(uLit, at + 0.5).rgb, vec3(2.2));
+      vec3 light = (vLeft * sides.x + vTop * sides.y + vRight * sides.z) * bare / max(dot(bare, vec3(0.2126, 0.7152, 0.0722)), 0.02);
+      // Back to light, add the strip, and develop it again. This curve stays within 2% of film() below and can be turned around
+      vec3 c = min(color.rgb / color.a, 1.0);
+      c = 0.2226 * c / (1.02 - c) + light;
+      color.rgb = min(1.02 * c / (c + 0.2226), 1.0) * color.a;
+    #endif
     gl_FragColor = color;
   }
 `;
@@ -46,12 +108,16 @@ export const screenFragment = /* glsl */ `
   uniform sampler2D uGlass;
   uniform vec4 uRect;
   uniform float uGain;
+  uniform float uDaylit;
+  uniform float uTime;
   varying vec4 vPlate;
   varying vec2 vUv;
+  ${daylightShader}
   void main() {
     vec2 uv = (vPlate.xy / vPlate.w - uRect.xy) / uRect.zw;
     vec4 glass = texture2D(uGlass, vec2(uv.x, 1.0 - uv.y));
     vec3 picture = texture2D(uMap, vUv).rgb * uGain;
+    if (uDaylit > 0.0) picture = min(picture * mix(vec3(1.0), daylight(vUv, uTime), uDaylit), 1.0);
     // Fade over the last pixel, so the edge of the display stays smooth
     vec2 edge = min(vUv, 1.0 - vUv) / max(fwidth(vUv), vec2(1e-5));
     float cover = clamp(min(edge.x, edge.y), 0.0, 1.0);
@@ -59,34 +125,60 @@ export const screenFragment = /* glsl */ `
   }
 `;
 
+/** The wall: a picture of it with the strip off, plus the strip. What changes slowly across the wall is worked out per
+    corner of a fine mesh: the light of each side, and how much of it comes from the side and from above, for the bumps. */
 export const wallVertex = /* glsl */ `
+  ${stripUniforms}
   varying vec2 vWall;
+  varying vec3 vLeft;
+  varying vec3 vTop;
+  varying vec3 vRight;
+  varying vec3 vAcross;
+  varying vec3 vUp;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWall = world.xy;
+    vLeft = vTop = vRight = vAcross = vUp = vec3(0.0);
+    // Looking up from the desk the glow spreads further, or there would only be dark wall to see
+    float up = smoothstep(0.0, 0.24, -viewMatrix[1][2]);
+    float spread = mix(1.0, 4.0, up);
+    // How bright: every group of LEDs lights a wide patch
+    float bright = 0.0;
+    float total = 0.0;
+    float near[${LEDS}];
+    for (int i = 0; i < ${LEDS}; i++) {
+      vec2 away = uLeds[i].xy - world.xy;
+      float gap = uLeds[i].z * uLeds[i].z * spread;
+      float aside = dot(away, away);
+      float far = gap + aside;
+      bright += spread * gap / (far * far) * max(1.0 - sqrt(aside / gap) / ${number(DESK.strip.wide)}, 0.0);
+      near[i] = 1.0 / ((2.0 + aside) * (2.0 + aside));
+      total += near[i];
+    }
+    // and a little more right behind the edge of the monitor, which draws its outline
+    bright += total * 0.16;
+    // Which colour: the nearest groups count the most, so that neighbours do not blend into white
+    for (int i = 0; i < ${LEDS}; i++) {
+      vec2 away = uLeds[i].xy - world.xy;
+      vec3 light = uLight[i] * near[i] * bright / total;
+      ${addToSide("light")}
+      vAcross += light * away.x / uLeds[i].z;
+      vUp += light * away.y / uLeds[i].z;
+    }
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
 export const wallFragment = /* glsl */ `
   uniform sampler2D uBase;
-  uniform sampler2D uThrow;
-  uniform vec4 uWall;        // x0, y0, width, height covered by the pictures
-  uniform vec2 uRange;       // brightest value stored in each picture
-  uniform vec3 uLamp;        // projector: x, y, distance from the wall
-  uniform float uTime;
+  uniform sampler2D uShade;    // four pictures: shadows on the light of the left side, the top and the right side
+  uniform sampler2D uRelief;   // height of the bumps, repeats
   varying vec2 vWall;
-
-  float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-  float noise(float x) {
-    float i = floor(x);
-    float f = fract(x);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(hash(i), hash(i + 1.0), f);
-  }
-  float streaks(float x) {
-    return (noise(x) + 0.5 * noise(x * 2.0 + 37.0) + 0.25 * noise(x * 4.0 + 74.0)) / 1.75;
-  }
+  varying vec3 vLeft;
+  varying vec3 vTop;
+  varying vec3 vRight;
+  varying vec3 vAcross;
+  varying vec3 vUp;
 
   // Film curve fitted to the one used for the renders
   vec3 film(vec3 c) {
@@ -107,29 +199,27 @@ export const wallFragment = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = (vWall - uWall.xy) / uWall.zw;
+    vec2 uv = (vWall - ${vector([x0, y0])}) / ${vector([x1 - x0, y1 - y0])};
     uv.y = 1.0 - uv.y;
-    vec3 base = pow(texture2D(uBase, uv).rgb, vec3(2.4)) * uRange.x;
-    float reach = pow(texture2D(uThrow, uv).r, 2.4) * uRange.y;
+    vec3 base = pow(texture2D(uBase, uv).rgb, vec3(2.4)) * ${number(DESK.wall.range)};
 
-    // Rays fan out from the projector and slide past each other
-    vec2 d = vWall - uLamp.xy;
-    float angle = atan(d.x, d.y);
-    float away = length(d) / uLamp.z;
-    float broad = streaks(angle * 5.2 + 3.7 + uTime * 0.035) * 0.62 + streaks(angle * 4.1 + 61.0 - uTime * 0.05) * 0.38;
-    float ray = pow(max(broad - 0.30, 0.0) * 2.9, 2.0);
-    float fine = noise(angle * 17.0 + 9.1 + uTime * 0.09) * 0.7 + noise(angle * 34.0 - uTime * 0.12) * 0.35 + 0.5;
-    float fan = pow(max(cos(clamp(angle * 0.82, -1.57, 1.57)), 0.0), 1.5);
-    // Looking up, the rays carry further, so the view above the desk is not just dark wall
-    float lift = smoothstep(0.0, 0.24, -viewMatrix[1][2]);
-    float light = ray * fine * fan * exp(-mix(0.115, 0.045, lift) * away);
-    float heat = clamp((ray * fan * exp(-0.05 * away) - 0.12) / 0.63, 0.0, 1.0);
-    vec3 tint = mix(vec3(0.0030, 0.0452, 1.0), vec3(0.0097, 0.7682, 1.0), heat);
-    gl_FragColor = vec4(film(base + reach * light * tint), 1.0);
+    vec2 at = clamp(uv, 0.004, 0.996) * 0.5;
+    vec3 shade = vec3(texture2D(uShade, at).r, texture2D(uShade, at + vec2(0.5, 0.0)).r, texture2D(uShade, at + vec2(0.0, 0.5)).r) * ${number(DESK.wall.shade)};
+    vec3 bare = vLeft + vTop + vRight;
+    vec3 light = vLeft * shade.x + vTop * shade.y + vRight * shade.z;
+
+    // Bumps that lean towards the strip catch more of it
+    vec2 bump = vec2(vWall.x, -vWall.y) / ${number(DESK.relief.size)};
+    const float side = 1.0 / 512.0;
+    float height = texture2D(uRelief, bump).r;
+    vec2 slope = vec2(texture2D(uRelief, bump + vec2(side, 0.0)).r - height, texture2D(uRelief, bump - vec2(0.0, side)).r - height) * ${number(DESK.relief.height / DESK.relief.size * 512)};
+    light = max(light - (vAcross * slope.x + vUp * slope.y) * light / max(bare, 1e-5), 0.0);
+
+    gl_FragColor = vec4(film(base + light * ${vector(PAINT)}), 1.0);
   }
 `;
 
-/** Slow dust in the projector light. */
+/** Slow dust in the light of the strip. */
 export const dustVertex = /* glsl */ `
   attribute vec4 seed;
   uniform float uTime;
@@ -149,11 +239,12 @@ export const dustVertex = /* glsl */ `
 `;
 
 export const dustFragment = /* glsl */ `
+  uniform vec3 uColor;
   varying float vGlow;
   void main() {
     float r = length(gl_PointCoord - 0.5) * 2.0;
     float a = 1.0 - smoothstep(0.0, 1.0, r);
-    gl_FragColor = vec4(vec3(0.42, 0.68, 1.0) * a * a * vGlow * 0.34, 0.0);
+    gl_FragColor = vec4(uColor * a * a * vGlow * 0.34, 0.0);
   }
 `;
 

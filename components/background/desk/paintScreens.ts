@@ -73,6 +73,9 @@ export interface MainState {
   amount: number;
   /** 1 hides the clock and the dock, so nothing readable sits behind the text of a page */
   quiet: number;
+  /** Colour washed over the wallpaper, and how strongly (0..1) */
+  tone: string;
+  toned: number;
   time: string;
   date: string;
 }
@@ -260,9 +263,55 @@ function paintSite(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainCo
 
 const VIEWS = { projects: paintProjects, career: paintCareer, about: paintQuote, site: paintSite };
 
+/** What a view sits on: navy, with light coming in from the edges. The LED strip behind the
+    monitor takes its colours from there, so every view lights the room in its own way. */
+function backdrop(ctx: Ctx, W: number, H: number, view: MainView, content: MainContent) {
+  const base = ctx.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, "rgba(22,34,78,0.96)");
+  base.addColorStop(1, "rgba(34,34,86,0.92)");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, W, H);
+  // x and y in parts of the screen, reach in parts of its width
+  const lamp = (x: number, y: number, reach: number, color: string, strength: number) => {
+    const g = ctx.createRadialGradient(x * W, y * H, 0, x * W, y * H, reach * W);
+    const alpha = (k: number) => Math.round(255 * strength * k).toString(16).padStart(2, "0");
+    g.addColorStop(0, color + alpha(1));
+    g.addColorStop(0.45, color + alpha(0.42));
+    g.addColorStop(1, `${color}00`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  };
+  if (view === "projects") {
+    // Every project shines out to the edge next to its tile
+    content.projects.slice(0, 12).forEach(({ color }, i) => {
+      const [col, row] = [i % 4, Math.floor(i / 4)];
+      if (row === 0) lamp((col + 0.5) / 4, 0, 0.2, color, 0.85);
+      if (col === 0) lamp(0, 0.38 + row * 0.24, 0.13, color, 0.85);
+      if (col === 3) lamp(1, 0.38 + row * 0.24, 0.13, color, 0.85);
+    });
+  } else if (view === "career") {
+    lamp(0, 0.2, 0.62, "#0a5cff", 0.8);
+    lamp(1, 0, 0.7, "#00a2ff", 0.95);
+    lamp(1, 1, 0.5, "#0a5cff", 0.7);
+  } else if (view === "about") {
+    lamp(0, 1, 0.5, "#ff5a00", 0.75);
+    lamp(1, 0, 0.72, ORANGE, 0.95);
+    lamp(0.3, -0.12, 0.42, ORANGE, 0.75);
+    lamp(1, 0.8, 0.4, "#ff6a00", 0.8);
+  }
+}
+
 export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpaper: Wallpaper, content: MainContent, state: MainState) {
   ctx.globalAlpha = 1;
   cover(ctx, wallpaper.image, wallpaper.width, wallpaper.height, 0, 0, W, H);
+  if (state.toned > 0) {
+    ctx.globalAlpha = state.toned;
+    ctx.globalCompositeOperation = "color"; // Hue of the tone, light and dark of the picture
+    ctx.fillStyle = state.tone;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
   const eased = 1 - Math.pow(1 - state.amount, 3);
   const idle = (1 - eased) * (1 - state.quiet);
   if (idle > 0) {
@@ -271,13 +320,7 @@ export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpape
   }
   if (eased > 0) {
     ctx.globalAlpha = eased;
-    if (state.view !== "site") {
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, "rgba(22,34,78,0.95)");
-      g.addColorStop(1, "rgba(40,38,92,0.86)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-    }
+    if (state.view !== "site") backdrop(ctx, W, H, state.view, content);
     VIEWS[state.view](ctx, W, H, fonts, content, (1 - eased) * W * 0.045);
   }
   ctx.globalAlpha = 1;

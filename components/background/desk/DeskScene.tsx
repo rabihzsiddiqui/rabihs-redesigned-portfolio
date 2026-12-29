@@ -12,7 +12,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { getSceneFocus, onSceneFocus } from "@/lib/sceneFocus";
+import { getSceneFocus, getSceneTone, onSceneFocus } from "@/lib/sceneFocus";
 import { createDesk, type Desk } from "./desk";
 import { createFinish } from "./finish";
 import { pickShot, type Shot } from "./shots";
@@ -131,7 +131,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     function still() {
       if (!desk) return;
       snap();
-      desk.animate(clock, shot().monitor, 1, true);
+      desk.animate(clock, shot().monitor, getSceneTone(), 1, true);
       draw();
     }
 
@@ -153,7 +153,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       sway.x += ((pointer.x * 0.55 + Math.sin(clock * 0.22) * 0.18) * reach - sway.x) * drift;
       sway.y += ((-pointer.y * 0.28 + Math.sin(clock * 0.17) * 0.08) * reach - sway.y) * drift;
 
-      desk!.animate(clock, next.monitor, dt, false);
+      desk!.animate(clock, next.monitor, getSceneTone(), dt, false);
       draw();
       watchSpeed(elapsed, reading);
     }

@@ -67,6 +67,7 @@ export default function CategoryCard({ category, onClick, isMobile = false, arri
     <motion.button
       type="button"
       className="tile"
+      data-tone={category.color}
       variants={categoryCardVariant}
       custom={arriving}
       aria-label={`${category.name}, ${category.count} projects`}

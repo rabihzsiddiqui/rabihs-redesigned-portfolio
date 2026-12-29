@@ -9,15 +9,19 @@
 // Transitions: AnimatePresence mode="wait" — Level 1 fades+scales out,
 // Level 2 fades+slides in with staggered card entrance. Coming from the menu, the
 // camera behind the page tilts up, so the categories come down into view with it.
+// Whatever is being looked at lends its colour to the monitor in the scene behind,
+// and the LED strip around that monitor lights the wall with it.
 //
 // ESC from Level 2 → Level 1. ESC from Level 1 → router.push("/").
 // Mobile: Level 1 is a stacked vertical list; Level 2 is a horizontal scroll.
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type UIEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { projects } from "@/lib/data";
+import { setSceneTone } from "@/lib/sceneFocus";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
+import { useSceneTone } from "@/components/background/SceneTone";
 import CategoryCard, { CATEGORY_DEFS, type CategoryId } from "./CategoryCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
 import BackButton from "@/components/layout/BackButton";
@@ -134,6 +138,17 @@ function CategoryGrid({
   );
 }
 
+/** Nothing hovers on a phone. There the scene takes the colour of the card in the middle of the row. */
+function followRow(e: UIEvent<HTMLElement>) {
+  const row = e.currentTarget.getBoundingClientRect();
+  const middle = row.left + row.width / 2;
+  for (const card of e.currentTarget.querySelectorAll<HTMLElement>("[data-tone]")) {
+    const { left, right, width } = card.getBoundingClientRect();
+    // Small cards stand side by side, so none of them is the one being looked at
+    if (left <= middle && middle <= right && width > row.width / 2) setSceneTone(card.dataset.tone!);
+  }
+}
+
 function ProjectGrid({
   category,
   isMobile,
@@ -159,6 +174,7 @@ function ProjectGrid({
         initial="initial"
         animate="animate"
         exit="exit"
+        onScroll={followRow}
         style={{
           display: "flex",
           gap: 12,
@@ -338,6 +354,13 @@ export default function ProjectBrowser() {
 
   const selectedCat = CATEGORY_DEFS.find((c) => c.id === selected);
 
+  // Colour for the scene: the card under the pointer or in focus, else the open category
+  const openTone = selectedCat?.color ?? null;
+  useSceneTone(openTone);
+  const showTone = (target: EventTarget) =>
+    setSceneTone((target as Element).closest<HTMLElement>("[data-tone]")?.dataset.tone ?? openTone);
+  const restTone = () => setSceneTone(openTone);
+
   return (
     <div
       style={{
@@ -403,6 +426,10 @@ export default function ProjectBrowser() {
 
       {/* ── Content area ────────────────────────────────────── */}
       <div
+        onPointerOver={(e) => e.pointerType !== "touch" && showTone(e.target)}
+        onPointerLeave={(e) => e.pointerType !== "touch" && restTone()}
+        onFocus={(e) => showTone(e.target)}
+        onBlur={restTone}
         style={{
           flex: 1,
           display: "flex",

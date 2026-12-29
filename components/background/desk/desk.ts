@@ -6,12 +6,15 @@
 // objects, from the spot it was rendered at. Standing still, that gives the exact
 // render; moving, it gives true depth for the cost of a few textures.
 //
-// The wall light, the displays, the beam sword and the dust are drawn live.
+// The displays, the light of the LED strip behind the main one, the beam sword and the
+// dust are drawn live. What the strip adds to each object was rendered ahead as well:
+// one picture per side of the strip, which the shader colours and mixes in.
 
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { DESK, type LayerName } from "./deskData";
 import { createScreens, loadScreenFonts, type ScreenName } from "./screens";
+import { createStrip } from "./strip";
 import {
   dustFragment,
   dustVertex,
@@ -28,8 +31,8 @@ import type { Shot } from "./shots";
 
 export interface Desk {
   scene: THREE.Scene;
-  /** Moves everything that is alive. */
-  animate(time: number, monitor: Shot["monitor"], dt: number, instant: boolean): void;
+  /** Moves everything that is alive. `tone` is the colour of a project, for the main monitor. */
+  animate(time: number, monitor: Shot["monitor"], tone: string | null, dt: number, instant: boolean): void;
   /** Height of the picture in pixels, for the size of the dust. */
   setHeight(pixels: number): void;
   dispose(): void;
@@ -39,6 +42,8 @@ type Three = readonly [number, number, number];
 interface Layer {
   /** Part of the full picture that was kept: left, bottom, width, height */
   rect: readonly [number, number, number, number];
+  /** Brightest light that the strip adds to it, 0 for none */
+  lit: number;
   vertices: number;
   indices: number;
   low: Three;
@@ -90,13 +95,16 @@ function plateMatrix() {
 export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean): Promise<Desk> {
   const folder = small ? "/desk/small" : "/desk/large";
   const names = Object.keys(GROUPS) as LayerName[];
-  const [fonts, file, base, light, wallpaper, ...pictures] = await Promise.all([
+  const [fonts, file, base, shade, relief, wallpaper, pictures, lit] = await Promise.all([
     loadScreenFonts(),
     fetch("/desk/desk.bin").then((response) => response.arrayBuffer()),
     loadBitmap(`${folder}/wall.webp`),
-    loadBitmap(`${folder}/wall-light.webp`),
+    loadBitmap("/desk/wall-shade.webp"),
+    loadBitmap(`${folder}/relief.webp`),
     loadBitmap("/desk/wallpaper.webp"),
-    ...names.map((name) => loadBitmap(`${folder}/${name}.webp`)),
+    Promise.all(names.map((name) => loadBitmap(`${folder}/${name}.webp`))),
+    // A few layers are too far from the strip to catch any of its light
+    Promise.all(names.map((name) => (DESK.layers[name].lit ? loadBitmap(`${folder}/${name}-lit.webp`) : null))),
     MeshoptDecoder.ready,
   ]);
 
@@ -129,29 +137,31 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
     scene.add(mesh);
   };
 
-  // Wall. Past the ends of its pictures, on very wide screens, they carry on mirrored
-  const wallTexture = (bitmap: ImageBitmap) => {
-    const map = texture(bitmap);
-    map.wrapS = THREE.MirroredRepeatWrapping;
-    return map;
-  };
-  const [x0, x1, y0, y1] = DESK.wall.area;
+  // LED strip behind the main monitor
+  const strip = createStrip();
+  const stripLight = { uLeds: { value: strip.places }, uLight: { value: strip.light } };
+
+  // Wall. Past the ends of its picture, on very wide screens, it carries on mirrored
+  const wallMap = texture(base);
+  wallMap.wrapS = THREE.MirroredRepeatWrapping;
+  const bumps = texture(relief);
+  bumps.wrapS = bumps.wrapT = THREE.RepeatWrapping;
+  // The mesh is finest around the monitor, where the light of the strip changes fastest
+  const wallMesh = keep(new THREE.PlaneGeometry(2, 2, 100, 80));
+  const corner = wallMesh.attributes.position;
+  for (let i = 0; i < corner.count; i++) {
+    const [x, y] = [corner.getX(i), corner.getY(i)];
+    corner.setXY(i, -0.7 + (70 * Math.sinh(3.2 * x)) / Math.sinh(3.2), 5 + (45 * Math.sinh(3 * y)) / Math.sinh(3));
+  }
   const wall = new THREE.Mesh(
-    keep(new THREE.PlaneGeometry(140, 90)),
+    wallMesh,
     keep(
       new THREE.ShaderMaterial({
         vertexShader: wallVertex,
         fragmentShader: wallFragment,
         depthTest: false,
         depthWrite: false,
-        uniforms: {
-          uBase: { value: wallTexture(base as ImageBitmap) },
-          uThrow: { value: wallTexture(light as ImageBitmap) },
-          uWall: { value: new THREE.Vector4(x0, y0, x1 - x0, y1 - y0) },
-          uRange: { value: new THREE.Vector2(...DESK.wall.range) },
-          uLamp: { value: new THREE.Vector3(...DESK.wall.lamp) },
-          uTime: time,
-        },
+        uniforms: { uBase: { value: wallMap }, uShade: { value: texture(shade) }, uRelief: { value: bumps }, ...stripLight },
       }),
     ),
   );
@@ -159,7 +169,7 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   add(wall, 0);
 
   // Objects, one group per picture
-  const bytes = new Uint8Array(file as ArrayBuffer);
+  const bytes = new Uint8Array(file);
   const maps = {} as Record<LayerName, THREE.Texture>;
   names.forEach((name, i) => {
     const layer: Layer = DESK.layers[name];
@@ -172,7 +182,7 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
     geometry.setAttribute("position", new THREE.BufferAttribute(new Uint16Array(vertices.buffer), 4, true));
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer), 1));
 
-    maps[name] = texture(pictures[i] as ImageBitmap);
+    maps[name] = texture(pictures[i]);
     const shared = {
       vertexShader: plateVertex,
       fragmentShader: plateFragment,
@@ -182,7 +192,12 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
     };
     // Depth first, colour second: soft edges then blend exactly once
     const depth = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, colorWrite: false })));
-    const color = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, depthWrite: false, depthFunc: THREE.EqualDepth })));
+    const added = lit[i];
+    const withStrip = added && {
+      defines: { LIT: "" },
+      uniforms: { ...shared.uniforms, uLit: { value: texture(added) }, uReach: { value: layer.lit }, ...stripLight },
+    };
+    const color = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, ...withStrip, depthWrite: false, depthFunc: THREE.EqualDepth })));
     [depth, color].forEach((mesh, step) => {
       mesh.position.set(...layer.low);
       mesh.scale.set(layer.high[0] - layer.low[0], layer.high[1] - layer.low[1], layer.high[2] - layer.low[2]);
@@ -191,15 +206,14 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   });
 
   // Displays
-  const picture = wallpaper as ImageBitmap;
-  const screens = createScreens(fonts as Awaited<ReturnType<typeof loadScreenFonts>>, { image: picture, width: picture.width, height: picture.height }, anisotropy, small);
+  const screens = createScreens(fonts, { image: wallpaper, width: wallpaper.width, height: wallpaper.height }, strip, anisotropy, small);
   for (const { name, layer, gain } of SCREENS) {
     const part = DESK.screens[name];
-    const floats = ([start, length]: readonly [number, number]) => new Float32Array((file as ArrayBuffer).slice(start, start + length));
+    const floats = ([start, length]: readonly [number, number]) => new Float32Array(file.slice(start, start + length));
     const geometry = keep(new THREE.BufferGeometry());
     geometry.setAttribute("position", new THREE.BufferAttribute(floats(part.position), 3));
     geometry.setAttribute("uv", new THREE.BufferAttribute(floats(part.uv), 2));
-    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array((file as ArrayBuffer).slice(part.index[0], part.index[0] + part.index[1])), 1));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(file.slice(part.index[0], part.index[0] + part.index[1])), 1));
     const material = keep(
       new THREE.ShaderMaterial({
         vertexShader: screenVertex,
@@ -212,6 +226,8 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
           uGlass: { value: maps[layer] },
           uRect: { value: new THREE.Vector4(...DESK.layers[layer].rect) },
           uGain: { value: gain },
+          uDaylit: name === "main" ? screens.daylit : { value: 0 },
+          uTime: time,
         },
       }),
     );
@@ -245,19 +261,26 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   specks.setAttribute("position", new THREE.BufferAttribute(spots, 3));
   specks.setAttribute("seed", new THREE.BufferAttribute(seeds, 4));
   const height = { value: 1000 };
+  // It floats above the monitor, in the light of the top of the strip
+  const dust = { value: new THREE.Vector3() };
+  const above = strip.light.slice(DESK.strip.sides[0], DESK.strip.sides[0] + DESK.strip.sides[1]);
   add(
     new THREE.Points(
       specks,
-      keep(new THREE.ShaderMaterial({ ...additive, vertexShader: dustVertex, fragmentShader: dustFragment, uniforms: { uTime: time, uScale: height } })),
+      keep(new THREE.ShaderMaterial({ ...additive, vertexShader: dustVertex, fragmentShader: dustFragment, uniforms: { uTime: time, uScale: height, uColor: dust } })),
     ),
     80,
   );
 
   return {
     scene,
-    animate(now, monitor, dt, instant) {
+    animate(now, monitor, tone, dt, instant) {
       time.value = now;
-      screens.update(monitor, dt, instant);
+      screens.update(monitor, tone, dt, instant);
+      strip.update(now, screens.daylit.value, dt, instant);
+      dust.value.set(0, 0, 0);
+      above.forEach((light) => dust.value.addScaledVector(light, 1 / above.length));
+      dust.value.set(Math.sqrt(dust.value.x), Math.sqrt(dust.value.y), Math.sqrt(dust.value.z));
     },
     setHeight(pixels) {
       height.value = pixels * 3.3;

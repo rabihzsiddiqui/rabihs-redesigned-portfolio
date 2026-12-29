@@ -55,7 +55,7 @@ const WIDE = {
   homeProjects: { position: [-2.3, 4.72, 18.3], target: [0.55, 3.95, -3], fov: 41.8, shift: [0.178, 0.076] },
   homeCareer: { position: [-2.1, 4.9, 18], target: [1.3, 4.1, -3], fov: 41.6, shift: [0.2, 0.07] },
   homeAbout: { position: [-2.3, 4.75, 18.2], target: [0.2, 3.9, -3], fov: 39, shift: [0.18, 0.075] },
-  projects: { position: EYE, target: [0.5, 10.7, -3], fov: 40, shift: [0, 0] },
+  projects: { position: EYE, target: [0.5, 9.6, -3], fov: 40, shift: [0, 0] },
   career: { position: EYE, target: [6.7, 4.6, -3], fov: 22.5, shift: [0.3, 0] },
   about: { position: EYE, target: [-0.35, 3.7, -3], fov: 24, shift: [0.3, 0] },
 } satisfies Record<string, Framing>;

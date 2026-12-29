@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { projects, SLUG_TO_CATEGORY } from "@/lib/data";
 import BackButton from "@/components/layout/BackButton";
 import ActionLink from "@/components/projects/ActionLink";
+import SceneTone from "@/components/background/SceneTone";
 
 // ── Static generation ─────────────────────────────────────────
 
@@ -58,6 +59,7 @@ export default async function ProjectDetailPage({
       className="flex flex-col h-full"
       style={{ padding: "clamp(16px, 3vw, 28px) clamp(20px, 4vw, 48px) 20px" }}
     >
+      <SceneTone color={project.color} />
       {/* Project name as page title */}
       <div style={{ marginBottom: 20 }}>
         <h1
