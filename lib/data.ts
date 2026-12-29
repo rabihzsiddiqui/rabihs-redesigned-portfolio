@@ -26,10 +26,9 @@ export const identity = {
 export const about = {
   background: [
     "I'm a UC San Diego graduate with a degree in Cognitive Science, interested in the space where design, psychology, and engineering meet. I enjoy building clean, thoughtful interfaces and understanding how people actually use the things we create.",
-    "I work as a Project Coordinator with Astreya, on assignment at Meta, and I build on my own time. I've shipped 12 projects independently. I plan each build as a list of prompts, keep the rules and handoff notes written down, and test every build by hand.",
+    "I also build on my own time. I've shipped 12 projects independently. I plan each build as a list of prompts, keep the rules and handoff notes written down, and test every build by hand.",
   ],
-  currently:
-    "Project Coordinator I at Astreya, on assignment at Meta, coordinating requests for network infrastructure at third-party data centers. Also building Nyra, an AI fairy companion device, and a browser tactics game.",
+  building: "Nyra, an AI fairy companion device, and a browser tactics game.",
 };
 
 // ── Experience ─────────────────────────────────────────────
@@ -39,18 +38,44 @@ export interface Experience {
   company: string;
   type: string; // "Voluntary" | "Freelance" | etc.
   period: string;
+  location?: string;
   description: string;
+  points?: string[]; // listed under the description on the Experience tab
+  results?: { title: string; text: string }[]; // shown on the Career overview
   tags: string[];
 }
 
+// The first entry is the current job. The Career page opens with it.
 export const experiences: Experience[] = [
   {
     role: "Project Coordinator I",
     company: "Astreya",
     type: "On assignment at Meta",
     period: "Oct 2026 - Present",
+    location: "Fremont, CA",
     description:
-      "Coordinate physical access, on-site technician, shipping, and hardware-replacement requests for network infrastructure at third-party data centers across North America and international regions. Completed 300 tickets before finishing training, triaging against response-time targets and working with engineering teams and vendors to resolve blockers. Created tools and automations to ease the coordinator workload. Built an interactive onboarding guide, a web app with step-by-step walkthroughs, to help new coordinators learn the request process. Recognized by a manager.",
+      "Coordinate physical access, on-site technician, shipping, and hardware-replacement requests for network infrastructure at third-party data centers across North America and international regions.",
+    points: [
+      "Submit and track requests through dozens of providers' customer portals and email processes, verifying every room, visitor, and time window before submission.",
+      "Completed 300 tickets before finishing training, including types training had not covered yet. Triage against response-time targets, escalate urgent issues, and work with engineering teams and vendors to resolve blockers.",
+      "Adapted quickly to hotline calls, working out what each caller needs and how best to help.",
+      "Created tools and automations to ease the coordinator workload.",
+      "Built an interactive onboarding guide, a web app with step-by-step walkthroughs, to help new coordinators learn the request process. Recognized by a manager.",
+    ],
+    results: [
+      {
+        title: "300 tickets",
+        text: "Completed before finishing training, including types training had not covered yet.",
+      },
+      {
+        title: "Tools and automations",
+        text: "Created to ease the coordinator workload.",
+      },
+      {
+        title: "Onboarding guide",
+        text: "A step-by-step web app for new coordinators. Recognized by a manager.",
+      },
+    ],
     tags: ["Project Coordination", "Data Centers", "Triage", "Vendor Management"],
   },
   {
@@ -452,8 +477,3 @@ export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "researc
   "restaurant-rating-analysis": "research",
   visa:                       "research",
 };
-
-// ── Certificates ───────────────────────────────────────────
-// The About page hides this section while the list is empty.
-
-export const certificates: { name: string; provider: string; status: string }[] = [];

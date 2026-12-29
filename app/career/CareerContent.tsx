@@ -18,10 +18,10 @@ import {
   about,
   experiences,
   toolkit,
-  certificates,
   education,
   projects,
 } from "@/lib/data";
+import JobCard from "./JobCard";
 import BackButton from "@/components/layout/BackButton";
 import PageTitle from "@/components/ui/PageTitle";
 import { tabVariants, listVariants, listItemVariants, slideInItem } from "@/lib/animations";
@@ -63,7 +63,7 @@ export default function CareerContent({ initialTab }: CareerContentProps) {
           overflowY: "auto",
           minHeight: 0,
           margin: isMobile ? "0 -20px" : "0 -48px",
-          padding: isMobile ? "20px 20px 0" : "32px 48px 0",
+          padding: isMobile ? "20px 20px 0" : "26px 48px 0",
         }}
       >
         <motion.div
@@ -76,7 +76,7 @@ export default function CareerContent({ initialTab }: CareerContentProps) {
           <motion.div
             variants={slideInItem}
             className="flex items-center"
-            style={{ gap: 18, marginBottom: 24 }}
+            style={{ gap: 18, marginBottom: 18 }}
           >
             {/* Avatar */}
             <div
@@ -170,7 +170,7 @@ export default function CareerContent({ initialTab }: CareerContentProps) {
             className="flex"
             style={{
               borderBottom: "1px solid rgba(255,255,255,0.06)",
-              marginBottom: 24,
+              marginBottom: 20,
             }}
           >
             {TABS.map((tab) => {
@@ -253,6 +253,8 @@ export default function CareerContent({ initialTab }: CareerContentProps) {
 function OverviewTab() {
   return (
     <div className="flex flex-col" style={{ gap: 16 }}>
+      <JobCard job={experiences[0]} />
+
       {/* Bio */}
       <div
         style={{
@@ -278,7 +280,7 @@ function OverviewTab() {
         ))}
       </div>
 
-      {/* Currently */}
+      {/* Also building */}
       <div
         style={{
           background: "var(--bg-panel)",
@@ -310,7 +312,7 @@ function OverviewTab() {
             }}
             aria-hidden="true"
           />
-          CURRENTLY
+          ALSO BUILDING
         </div>
         <p
           style={{
@@ -321,78 +323,19 @@ function OverviewTab() {
             margin: 0,
           }}
         >
-          {about.currently}
+          {about.building}
         </p>
       </div>
-
-      {/* Certificates */}
-      {certificates.length > 0 && (
-        <div
-          style={{
-            background: "var(--bg-panel)",
-            border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 4,
-            padding: "18px 26px",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 13,
-              fontWeight: 500,
-              letterSpacing: "0.03em",
-              color: "var(--text-dim)",
-              marginBottom: 14,
-            }}
-          >
-            IN PROGRESS
-          </div>
-          <div className="flex flex-col" style={{ gap: 10 }}>
-            {certificates.map((cert) => (
-              <div key={cert.name} className="flex items-center justify-between">
-                <div>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 16,
-                      color: "var(--text-primary)",
-                    }}
-                  >
-                    {cert.name}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 14,
-                      color: "var(--text-dim)",
-                      marginLeft: 8,
-                    }}
-                  >
-                    {cert.provider}
-                  </span>
-                </div>
-                <span
-                  style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 13,
-                    color: "var(--accent)",
-                    letterSpacing: "0.03em",
-                  }}
-                >
-                  {cert.status.toUpperCase()}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
 // ── Experience tab ─────────────────────────────────────────────
+// Same groups as the resume, with the job on top
 
 function ExperienceTab({ isMobile }: { isMobile: boolean }) {
+  const [job, ...testing] = experiences;
+
   return (
     <motion.div
       className="flex flex-col"
@@ -401,38 +344,95 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
       initial="initial"
       animate="animate"
     >
-      {/* Education entry */}
-      <motion.div
-        variants={listItemVariants}
+      <Entry {...job} place={job.company} isMobile={isMobile} />
+
+      <GroupLabel>TESTING AND RESEARCH</GroupLabel>
+      {testing.map((exp, i) => (
+        <Entry key={`${exp.company}-${i}`} {...exp} place={exp.company} isMobile={isMobile} />
+      ))}
+
+      <GroupLabel>EDUCATION</GroupLabel>
+      <Entry
+        role={education.degree}
+        place={education.school}
+        period={education.year}
+        description={education.description}
+        isMobile={isMobile}
+      />
+    </motion.div>
+  );
+}
+
+function GroupLabel({ children }: { children: string }) {
+  return (
+    <motion.div
+      variants={listItemVariants}
+      style={{
+        margin: "14px 0 4px",
+        padding: "16px 22px 0",
+        borderTop: "1px solid rgba(255,255,255,0.1)",
+        fontFamily: "var(--font-dm-sans)",
+        fontSize: 13,
+        fontWeight: 500,
+        letterSpacing: "0.03em",
+        color: "var(--text-dim)",
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+interface EntryProps {
+  role: string;
+  place: string;
+  period: string;
+  description: string;
+  type?: string;
+  location?: string;
+  points?: string[];
+  tags?: string[];
+  isMobile: boolean;
+}
+
+function Entry({ role, place, period, description, type, location, points, tags, isMobile }: EntryProps) {
+  return (
+    <motion.div
+      variants={listItemVariants}
+      // Mobile: flex-col (period above role), Desktop: flex-row
+      style={{
+        display: "flex",
+        flexDirection: isMobile ? "column" : "row",
+        gap: isMobile ? 4 : 20,
+        padding: "16px 22px",
+        borderRadius: 4,
+        transition: "background 0.2s ease",
+      }}
+      onMouseEnter={(e) => {
+        (e.currentTarget as HTMLDivElement).style.background = "rgba(255,255,255,0.02)";
+      }}
+      onMouseLeave={(e) => {
+        (e.currentTarget as HTMLDivElement).style.background = "transparent";
+      }}
+    >
+      {/* Period */}
+      <div
         style={{
-          display: "flex",
-          flexDirection: isMobile ? "column" : "row",
-          gap: isMobile ? 4 : 20,
-          padding: "16px 22px",
-          borderRadius: 4,
-          transition: "background 0.2s ease",
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLDivElement).style.background =
-            "rgba(255,255,255,0.02)";
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLDivElement).style.background = "transparent";
+          fontFamily: "var(--font-dm-sans)",
+          fontSize: 14,
+          color: "var(--text-dim)",
+          width: isMobile ? undefined : 144,
+          paddingTop: isMobile ? 0 : 2,
+          flexShrink: 0,
         }}
       >
-        <div
-          style={{
-            fontFamily: "var(--font-dm-sans)",
-            fontSize: 14,
-            color: "var(--text-dim)",
-            width: isMobile ? undefined : 136,
-            paddingTop: isMobile ? 0 : 2,
-            flexShrink: 0,
-          }}
-        >
-          {education.year}
-        </div>
-        <div>
+        {period}
+        {location && <div>{location}</div>}
+      </div>
+
+      {/* Role details */}
+      <div>
+        <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
           <div
             style={{
               fontFamily: "var(--font-rajdhani)",
@@ -442,144 +442,70 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
               letterSpacing: "0.03em",
             }}
           >
-            {education.degree}
+            {role}
           </div>
-          <div
-            style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 15,
-              color: "var(--accent)",
-              marginTop: 2,
-            }}
-          >
-            {education.school}
-          </div>
-          <div
-            style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 15,
-              color: "var(--text-dim)",
-              marginTop: 4,
-              lineHeight: 1.5,
-            }}
-          >
-            {education.description}
-          </div>
+          {type && (
+            <span
+              style={{
+                fontFamily: "var(--font-dm-sans)",
+                fontSize: 13,
+                color: "var(--text-dim)",
+                letterSpacing: "0.03em",
+              }}
+            >
+              {type.toUpperCase()}
+            </span>
+          )}
         </div>
-      </motion.div>
-
-      {/* Divider */}
-      <div
-        style={{
-          margin: "14px 0",
-          borderTop: "1px solid rgba(255,255,255,0.05)",
-        }}
-      />
-
-      {experiences.map((exp, i) => (
-        <motion.div
-          key={`${exp.company}-${i}`}
-          variants={listItemVariants}
-          // Mobile: flex-col (period above role), Desktop: flex-row
+        <div
           style={{
-            display: "flex",
-            flexDirection: isMobile ? "column" : "row",
-            gap: isMobile ? 4 : 20,
-            padding: "16px 22px",
-            borderRadius: 4,
-            transition: "background 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLDivElement).style.background =
-              "rgba(255,255,255,0.02)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLDivElement).style.background = "transparent";
+            fontFamily: "var(--font-dm-sans)",
+            fontSize: 15,
+            color: "var(--accent)",
+            marginTop: 2,
           }}
         >
-          {/* Period */}
-          <div
-            style={{
-              fontFamily: "var(--font-dm-sans)",
-              fontSize: 14,
-              color: "var(--text-dim)",
-              width: isMobile ? undefined : 136,
-              paddingTop: isMobile ? 0 : 2,
-              flexShrink: 0,
-            }}
-          >
-            {exp.period}
-          </div>
-
-          {/* Role details */}
-          <div>
-            <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
-              <div
-                style={{
-                  fontFamily: "var(--font-rajdhani)",
-                  fontWeight: 700,
-                  fontSize: 19,
-                  color: "var(--text-primary)",
-                  letterSpacing: "0.03em",
-                }}
-              >
-                {exp.role}
-              </div>
+          {place}
+        </div>
+        <div
+          style={{
+            fontFamily: "var(--font-dm-sans)",
+            fontSize: 15,
+            color: "var(--text-dim)",
+            marginTop: 4,
+            lineHeight: 1.5,
+          }}
+        >
+          {description}
+        </div>
+        {points && (
+          <ul className="points">
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        )}
+        {tags && tags.length > 0 && (
+          <div className="flex flex-wrap" style={{ gap: 6, marginTop: 8 }}>
+            {tags.map((tag) => (
               <span
+                key={tag}
                 style={{
                   fontFamily: "var(--font-dm-sans)",
                   fontSize: 13,
                   color: "var(--text-dim)",
-                  letterSpacing: "0.03em",
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.05)",
+                  borderRadius: 4,
+                  padding: "2px 8px",
                 }}
               >
-                {exp.type.toUpperCase()}
+                {tag}
               </span>
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 15,
-                color: "var(--accent)",
-                marginTop: 2,
-              }}
-            >
-              {exp.company}
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 15,
-                color: "var(--text-dim)",
-                marginTop: 4,
-                lineHeight: 1.5,
-              }}
-            >
-              {exp.description}
-            </div>
-            {exp.tags.length > 0 && (
-              <div className="flex flex-wrap" style={{ gap: 6, marginTop: 8 }}>
-                {exp.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    style={{
-                      fontFamily: "var(--font-dm-sans)",
-                      fontSize: 13,
-                      color: "var(--text-dim)",
-                      background: "rgba(255,255,255,0.03)",
-                      border: "1px solid rgba(255,255,255,0.05)",
-                      borderRadius: 4,
-                      padding: "2px 8px",
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
-        </motion.div>
-      ))}
+        )}
+      </div>
     </motion.div>
   );
 }

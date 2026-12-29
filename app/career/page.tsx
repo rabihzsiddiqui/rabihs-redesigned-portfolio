@@ -10,14 +10,14 @@ import { identity, education } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Career",
   description:
-    "Cognitive Science graduate, product tester, and developer. Background, experience, and toolkit.",
+    "Project Coordinator at Astreya, on assignment at Meta, and front-end developer. Job, experience, and toolkit.",
   alternates: {
     canonical: "https://rabih.app/career",
   },
   openGraph: {
     title: "Career | Rabih Siddiqui",
     description:
-      "Cognitive Science graduate, product tester, and developer. Background, experience, and toolkit.",
+      "Project Coordinator at Astreya, on assignment at Meta, and front-end developer. Job, experience, and toolkit.",
     url: "https://rabih.app/career",
   },
 };
