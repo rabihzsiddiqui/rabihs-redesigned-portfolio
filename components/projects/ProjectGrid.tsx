@@ -48,7 +48,7 @@ function SectionLabel({ text }: { text: string }) {
     >
       <span
         style={{
-          fontFamily: "var(--font-barlow)",
+          fontFamily: "var(--font-dm-sans)",
           fontSize: 10,
           letterSpacing: "0.12em",
           color: "#3a3f4a",

@@ -120,7 +120,9 @@ export const wallFragment = /* glsl */ `
     float ray = pow(max(broad - 0.30, 0.0) * 2.9, 2.0);
     float fine = noise(angle * 17.0 + 9.1 + uTime * 0.09) * 0.7 + noise(angle * 34.0 - uTime * 0.12) * 0.35 + 0.5;
     float fan = pow(max(cos(clamp(angle * 0.82, -1.57, 1.57)), 0.0), 1.5);
-    float light = ray * fine * fan * exp(-0.115 * away);
+    // Looking up, the rays carry further, so the view above the desk is not just dark wall
+    float lift = smoothstep(0.0, 0.24, -viewMatrix[1][2]);
+    float light = ray * fine * fan * exp(-mix(0.115, 0.045, lift) * away);
     float heat = clamp((ray * fan * exp(-0.05 * away) - 0.12) / 0.63, 0.0, 1.0);
     vec3 tint = mix(vec3(0.0030, 0.0452, 1.0), vec3(0.0097, 0.7682, 1.0), heat);
     gl_FragColor = vec4(film(base + reach * light * tint), 1.0);

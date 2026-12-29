@@ -2,18 +2,20 @@
 // The four live displays.
 //
 // The main monitor reacts to the menu: clock and wallpaper by default, the project
-// list while PROJECTS is highlighted, the profile while ABOUT is. The temperature
-// display drifts by a degree or two, like the real one.
+// list while PROJECTS is highlighted, the profile for CAREER, a quote for ABOUT. The
+// About page puts this very site on it, above the laptop with its design.
+// The temperature display drifts by a degree or two, like the real one.
 
 import * as THREE from "three";
+import { siteStory } from "@/lib/about";
 import { education, identity, projects } from "@/lib/data";
-import type { SceneFocus } from "@/lib/sceneFocus";
-import { paintCode, paintDesign, paintMain, paintTemps, type Ctx, type Fonts, type Temps, type Wallpaper } from "./paintScreens";
+import { paintCode, paintDesign, paintMain, paintTemps, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
+import type { Shot } from "./shots";
 
 export type ScreenName = "main" | "code" | "design" | "phone";
 
 const SIZES: Record<ScreenName, [number, number]> = {
-  main: [2048, 1181],
+  main: [2048, 1152],
   code: [1080, 1912],
   design: [1512, 981],
   phone: [540, 1200],
@@ -25,7 +27,7 @@ function family(variable: string) {
 
 /** The canvases draw text, so the site's fonts have to be there first. */
 export async function loadScreenFonts(): Promise<Fonts> {
-  const fonts = { display: family("--font-barlow-condensed"), body: family("--font-barlow") };
+  const fonts = { display: family("--font-rajdhani"), body: family("--font-dm-sans") };
   const wanted = [`600 40px ${fonts.display}`, `italic 600 40px ${fonts.display}`, `italic 700 40px ${fonts.display}`, `500 40px ${fonts.body}`, `600 40px ${fonts.body}`];
   await Promise.all(wanted.map((font) => document.fonts.load(font).catch(() => [])));
   return fonts;
@@ -38,8 +40,8 @@ function approach(value: number, goal: number, step: number) {
 
 export interface Screens {
   textures: Record<ScreenName, THREE.CanvasTexture>;
-  /** Advances the displays. `reading` is true behind pages with text. */
-  update(focus: SceneFocus, reading: boolean, dt: number, instant: boolean): void;
+  /** Advances the displays. */
+  update(monitor: Shot["monitor"], dt: number, instant: boolean): void;
   dispose(): void;
 }
 
@@ -66,8 +68,9 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
     name: identity.name,
     degree: education.degree,
     school: education.school,
+    quote: siteStory.quote,
   };
-  let view: Exclude<SceneFocus, null> = "projects";
+  let view: MainView = "projects";
   let amount = 0;
   let quiet = 0;
   let minute = 0;
@@ -101,7 +104,8 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
 
   return {
     textures: { main: main.texture, code: code.texture, design: design.texture, phone: phone.texture },
-    update(focus, reading, dt, instant) {
+    update(monitor, dt, instant) {
+      const wanted = monitor === "clock" || monitor === "wallpaper" ? null : monitor;
       sinceTemps += dt;
       if (sinceTemps > 1.6 && !instant) {
         sinceTemps = 0;
@@ -123,18 +127,18 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
         stale = true;
       }
 
-      const hush = reading ? 1 : 0;
+      const hush = monitor === "wallpaper" ? 1 : 0;
       if (quiet !== hush) {
         quiet = instant ? hush : approach(quiet, hush, dt * 2.5);
         stale = true;
       }
 
       // The overlay slides out before another one slides in
-      if (focus !== null && amount === 0) view = focus;
-      const switching = focus !== null && focus !== view;
-      const goal = focus === null || switching ? 0 : 1;
-      if (instant && focus !== null && (switching || amount < 1)) {
-        view = focus;
+      if (wanted && amount === 0) view = wanted;
+      const switching = wanted !== null && wanted !== view;
+      const goal = !wanted || switching ? 0 : 1;
+      if (instant && wanted && (switching || amount < 1)) {
+        view = wanted;
         amount = 1;
         stale = true;
       } else if (amount !== goal) {

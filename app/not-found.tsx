@@ -14,13 +14,13 @@ export default function NotFound() {
       {/* Large 404 */}
       <div
         style={{
-          fontFamily: "var(--font-barlow-condensed)",
+          fontFamily: "var(--font-rajdhani)",
           fontWeight: 700,
           fontSize: "clamp(80px, 18vw, 180px)",
           fontStyle: "italic",
           letterSpacing: "0.02em",
           lineHeight: 1,
-          color: "rgba(255,255,255,0.06)",
+          color: "rgba(255,255,255,0.14)",
           userSelect: "none",
           marginBottom: 0,
         }}
@@ -32,7 +32,7 @@ export default function NotFound() {
       {/* Message */}
       <h1
         style={{
-          fontFamily: "var(--font-barlow-condensed)",
+          fontFamily: "var(--font-rajdhani)",
           fontWeight: 700,
           fontSize: 28,
           color: "var(--text-primary)",
@@ -46,7 +46,7 @@ export default function NotFound() {
 
       <p
         style={{
-          fontFamily: "var(--font-barlow)",
+          fontFamily: "var(--font-dm-sans)",
           fontSize: 16,
           color: "var(--text-dim)",
           lineHeight: 1.6,
@@ -59,28 +59,7 @@ export default function NotFound() {
       </p>
 
       {/* Back to home */}
-      <Link
-        href="/"
-        style={{
-          fontFamily: "var(--font-barlow-condensed)",
-          fontWeight: 600,
-          fontSize: 16,
-          letterSpacing: "0.03em",
-          color: "var(--accent)",
-          textDecoration: "none",
-          background: "rgba(249,158,26,0.08)",
-          border: "1px solid rgba(249,158,26,0.2)",
-          borderRadius: 3,
-          padding: "10px 24px",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 8,
-          transition: "background 0.2s ease",
-        }}
-      >
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M8 1L3 6l5 5" stroke="var(--accent)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <Link href="/" className="plate is-primary">
         BACK TO HOME
       </Link>
     </div>

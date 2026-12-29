@@ -114,7 +114,7 @@ export default function ContactButton() {
         {/* Label */}
         <div
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 13,
             fontWeight: 500,
             letterSpacing: "0.03em",
@@ -140,7 +140,7 @@ export default function ContactButton() {
         >
           <span
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: isMobile ? 14 : 16,
               color: "var(--text-primary)",
               flex: 1,
@@ -165,7 +165,7 @@ export default function ContactButton() {
               borderRadius: 3,
               padding: "8px 12px",
               cursor: "pointer",
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 14,
               color: copied ? "#10b981" : "var(--text-body)",
               display: "flex",
@@ -210,7 +210,7 @@ export default function ContactButton() {
               borderRadius: 3,
               padding: "8px 12px",
               textDecoration: "none",
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 14,
               color: "var(--accent)",
               display: "flex",

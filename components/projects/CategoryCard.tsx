@@ -6,8 +6,11 @@
 // Wide: a tall tile with artwork from the desk scene and a name plate below.
 // Mobile: the same tile laid on its side. Styles are in globals.css (.tile).
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { motion, type Variants } from "framer-motion";
+import experimentsArt from "@/public/desk/experiments.webp";
+import researchArt from "@/public/desk/research.webp";
+import toolsArt from "@/public/desk/tools.webp";
 
 // ── Category data ─────────────────────────────────────────────────────────────
 
@@ -28,16 +31,19 @@ export const CATEGORY_DEFS: CategoryDef[] = [
   { id: "research",    name: "RESEARCH",    subtitle: "Academic and conceptual design work", count: 2, color: "#fbbf24" },
 ];
 
+const ART: Record<CategoryId, StaticImageData> = { tools: toolsArt, experiments: experimentsArt, research: researchArt };
+
 // ── Variant used by parent stagger ───────────────────────────────────────────
 
 export const categoryCardVariant: Variants = {
-  initial: { opacity: 0, y: 28, scale: 0.94 },
-  animate: {
+  // On arrival the tiles sink into place, the way things do when a camera tilts up
+  initial: (arriving: boolean) => (arriving ? { opacity: 0, y: -48, scale: 1 } : { opacity: 0, y: 28, scale: 0.94 }),
+  animate: (arriving: boolean) => ({
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.5, ease: "easeOut" },
-  },
+    transition: arriving ? { duration: 0.75, ease: [0.16, 0.84, 0.3, 1] } : { duration: 0.5, ease: "easeOut" },
+  }),
   exit: {
     opacity: 0,
     y: -14,
@@ -52,14 +58,17 @@ interface CategoryCardProps {
   category: CategoryDef;
   onClick: () => void;
   isMobile?: boolean;
+  /** The page was just entered, so the camera is still tilting up */
+  arriving?: boolean;
 }
 
-export default function CategoryCard({ category, onClick, isMobile = false }: CategoryCardProps) {
+export default function CategoryCard({ category, onClick, isMobile = false, arriving = false }: CategoryCardProps) {
   return (
     <motion.button
       type="button"
       className="tile"
       variants={categoryCardVariant}
+      custom={arriving}
       aria-label={`${category.name}, ${category.count} projects`}
       onClick={onClick}
       whileHover={{ scale: isMobile ? 1 : 1.03 }}
@@ -67,7 +76,7 @@ export default function CategoryCard({ category, onClick, isMobile = false }: Ca
       style={{ "--tile": category.color } as React.CSSProperties}
     >
       <span className="tile-art">
-        <Image src={`/desk/${category.id}.webp`} alt="" fill sizes="(max-width: 767px) 124px, 400px" />
+        <Image src={ART[category.id]} alt="" fill placeholder="blur" sizes="(max-width: 767px) 124px, 400px" />
       </span>
       <span className="tile-plate">
         <span className="tile-name">{category.name}</span>

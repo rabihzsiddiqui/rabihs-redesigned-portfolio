@@ -39,7 +39,7 @@ export default function StatusBar() {
       <div className="flex items-center" style={{ gap: 16 }}>
         <span
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 13,
             color: "var(--text-dim)",
             letterSpacing: "0.03em",
@@ -57,7 +57,7 @@ export default function StatusBar() {
         />
         <span
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 13,
             color: "var(--text-dim)",
             letterSpacing: "0.03em",
@@ -71,7 +71,7 @@ export default function StatusBar() {
       <time
         aria-label={`Current time: ${time}`}
         style={{
-          fontFamily: "var(--font-barlow-condensed)",
+          fontFamily: "var(--font-rajdhani)",
           fontSize: 15,
           fontWeight: 600,
           color: "var(--text-dim)",

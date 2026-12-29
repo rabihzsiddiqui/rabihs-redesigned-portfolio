@@ -270,7 +270,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             top: 8,
             right: 8,
             zIndex: 10,
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 12,
             letterSpacing: "0.03em",
             color: project.color,
@@ -293,7 +293,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             top: 8,
             right: 8,
             zIndex: 10,
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontWeight: 700,
             fontSize: 12,
             letterSpacing: "0.03em",
@@ -326,7 +326,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {/* Project name */}
         <h2
           style={{
-            fontFamily: "var(--font-barlow-condensed)",
+            fontFamily: "var(--font-rajdhani)",
             fontWeight: 700,
             fontStyle: "italic",
             fontSize: showExpanded
@@ -345,7 +345,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {/* Category */}
         <div
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 13,
             letterSpacing: "0.03em",
             color: "var(--text-body)",
@@ -360,7 +360,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         {isMobile ? (
           <p
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 14,
               color: "var(--text-muted)",
               lineHeight: 1.6,
@@ -378,7 +378,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
                 animate={{ opacity: 1, transition: { duration: 0.22, delay: 0.38 } }}
                 exit={{ opacity: 0, transition: { duration: 0 } }}
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 14,
                   color: "var(--text-body)",
                   lineHeight: compact ? 1.5 : 1.6,
@@ -409,7 +409,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
               <span
                 key={tag}
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: compact ? 12 : 13,
                   color: "var(--text-dim)",
                   background: "rgba(255,255,255,0.04)",
@@ -437,7 +437,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                fontFamily: "var(--font-barlow-condensed)",
+                fontFamily: "var(--font-rajdhani)",
                 fontWeight: 600,
                 fontSize: compact ? 13 : 14,
                 letterSpacing: "0.03em",
@@ -463,7 +463,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
           <div
             style={{
               marginTop: 8,
-              fontFamily: "var(--font-barlow-condensed)",
+              fontFamily: "var(--font-rajdhani)",
               fontWeight: 600,
               fontSize: 13,
               letterSpacing: "0.03em",

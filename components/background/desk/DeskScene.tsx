@@ -4,6 +4,7 @@
 // Runs the 3D desk behind the interface.
 //
 // - The camera glides to a new shot when the page or the highlighted menu item changes.
+//   Opening Projects tilts it up from the desk, going back brings the desk into view again.
 // - Reading pages get a soft blur, done on the graphics card with the glow.
 // - prefers-reduced-motion: single still frames, no camera travel, no parallax.
 // - Slow devices: resolution drops first, then the scene settles into stills.
@@ -17,6 +18,11 @@ import { createFinish } from "./finish";
 import { pickShot, type Shot } from "./shots";
 
 const SUBPAGE_FRAME_MS = 1000 / 30;
+/** How briskly the camera moves. At 6 it arrives after about a second. */
+const PACE = 6;
+
+/** The parts of a shot that glide, in one list */
+const parts = (s: Shot) => [...s.position, ...s.target, ...s.shift, s.fov, s.blur, s.clear];
 
 interface DeskSceneProps {
   pathname: string;
@@ -62,8 +68,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     let frame = 0;
     let last = 0;
     let clock = 0;
-    let blur = 0;
-    let clear = 2;
+    let moving = false;
     let quality = Math.min(window.devicePixelRatio || 1, 1.75);
     let stills = motion.matches;
     let slowFrames = 0;
@@ -72,22 +77,28 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
 
     const pointer = { x: 0, y: 0 };
     const sway = { x: 0, y: 0 };
-    const position = new THREE.Vector3();
-    const target = new THREE.Vector3();
-    const shift = new THREE.Vector2();
-    const goal = new THREE.Vector3();
-
     const onSubpage = () => pathRef.current !== "/";
-    const shot = (): Shot => pickShot(pathRef.current, getSceneFocus(), window.innerWidth, window.innerHeight);
+    const shot = () => pickShot(pathRef.current, getSceneFocus(), window.innerWidth, window.innerHeight);
+    let view = parts(shot());
+    let speed = view.map(() => 0);
 
     function snap() {
-      const s = shot();
-      position.set(...s.position);
-      target.set(...s.target);
-      shift.set(...s.shift);
-      camera.fov = s.fov;
-      blur = s.blur;
-      clear = s.clear;
+      view = parts(shot());
+      speed = view.map(() => 0);
+      moving = false;
+    }
+
+    /** A critically damped spring: leaves softly, lands softly, and may change its mind on the way. */
+    function glide(goal: number[], dt: number) {
+      const fade = Math.exp(-PACE * dt);
+      moving = false;
+      goal.forEach((end, i) => {
+        const away = view[i] - end;
+        const pull = (speed[i] + PACE * away) * dt;
+        speed[i] = (speed[i] - PACE * pull) * fade;
+        view[i] = end + (away + pull) * fade;
+        moving ||= Math.abs(view[i] - end) > 0.002;
+      });
     }
 
     function setSize() {
@@ -109,16 +120,18 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       if (!desk) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      camera.position.set(position.x + sway.x, position.y + sway.y, position.z);
-      camera.lookAt(target);
-      camera.setViewOffset(w, h, -shift.x * w, shift.y * h, w, h);
+      const [x, y, z, tx, ty, tz, right, up, fov, blur, clear] = view;
+      camera.position.set(x + sway.x, y + sway.y, z);
+      camera.lookAt(tx, ty, tz);
+      camera.fov = fov;
+      camera.setViewOffset(w, h, -right * w, up * h, w, h);
       finish.render(desk.scene, camera, blur, clear, stills ? 0 : (clock * 60) % 61);
     }
 
     function still() {
       if (!desk) return;
       snap();
-      desk.animate(clock, getSceneFocus(), onSubpage(), 1, true);
+      desk.animate(clock, shot().monitor, 1, true);
       draw();
     }
 
@@ -126,20 +139,13 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       frame = requestAnimationFrame(tick);
       const reading = onSubpage();
       const elapsed = now - last;
-      if (reading && elapsed < SUBPAGE_FRAME_MS - 2) return;
+      if (reading && !moving && elapsed < SUBPAGE_FRAME_MS - 2) return;
       last = now;
       const dt = Math.min(elapsed / 1000, 0.1);
       clock += dt;
 
-      const s = shot();
-      const ease = 1 - Math.exp(-dt * 2.6);
-      position.lerp(goal.set(...s.position), ease);
-      target.lerp(goal.set(...s.target), ease);
-      shift.x += (s.shift[0] - shift.x) * ease;
-      shift.y += (s.shift[1] - shift.y) * ease;
-      camera.fov += (s.fov - camera.fov) * ease;
-      blur += (s.blur - blur) * ease;
-      clear += (s.clear - clear) * ease;
+      const next = shot();
+      glide(parts(next), dt);
 
       // Slow idle drift plus a little pointer parallax, calmer behind text
       const drift = 1 - Math.exp(-dt * 3);
@@ -147,7 +153,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       sway.x += ((pointer.x * 0.55 + Math.sin(clock * 0.22) * 0.18) * reach - sway.x) * drift;
       sway.y += ((-pointer.y * 0.28 + Math.sin(clock * 0.17) * 0.08) * reach - sway.y) * drift;
 
-      desk!.animate(clock, getSceneFocus(), reading, dt, false);
+      desk!.animate(clock, next.monitor, dt, false);
       draw();
       watchSpeed(elapsed, reading);
     }

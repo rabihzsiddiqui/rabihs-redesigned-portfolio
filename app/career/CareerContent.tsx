@@ -1,14 +1,13 @@
 "use client";
 
-// app/about/AboutContent.tsx
-// Client component for the full About page.
+// app/career/CareerContent.tsx
+// Client component for the full Career page.
 // Receives `initialTab` from the server page component (which read searchParams).
 // Tab changes update the URL via router.replace so tabs are linkable.
 //
 // Responsive:
 //   Toolkit: desktop=3col, tablet=2col, mobile=1col
 //   Experience: desktop=side-by-side period+role, mobile=period stacks above role
-//   Page title: desktop=56px, mobile=36px
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -24,17 +23,24 @@ import {
   projects,
 } from "@/lib/data";
 import BackButton from "@/components/layout/BackButton";
-import { tabVariants, listVariants, listItemVariants } from "@/lib/animations";
+import PageTitle from "@/components/ui/PageTitle";
+import { tabVariants, listVariants, listItemVariants, slideInItem } from "@/lib/animations";
 import { useIsMobile, useIsTablet } from "@/lib/useMediaQuery";
 
 type Tab = "OVERVIEW" | "EXPERIENCE" | "TOOLKIT";
 const TABS: Tab[] = ["OVERVIEW", "EXPERIENCE", "TOOLKIT"];
 
-interface AboutContentProps {
+// The profile, the tabs and their content slide in one after another, once the menu is out of the way
+const pageStagger = {
+  initial: {},
+  animate: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
+};
+
+interface CareerContentProps {
   initialTab: Tab;
 }
 
-export default function AboutContent({ initialTab }: AboutContentProps) {
+export default function CareerContent({ initialTab }: CareerContentProps) {
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -42,37 +48,33 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
 
   function switchTab(tab: Tab) {
     setActiveTab(tab);
-    router.replace(`/about?tab=${tab}`, { scroll: false });
+    router.replace(`/career?tab=${tab}`, { scroll: false });
   }
 
   return (
     <div className="flex flex-col h-full" style={{ padding: isMobile ? "20px 20px 16px" : "28px 48px 20px" }}>
       {/* Page title */}
-      <div style={{ marginBottom: 0 }}>
-        <h1
-          style={{
-            fontFamily: "var(--font-barlow-condensed)",
-            fontWeight: 700,
-            fontSize: isMobile ? 36 : 56,
-            fontStyle: "italic",
-            color: "var(--text-primary)",
-            letterSpacing: "0.02em",
-            lineHeight: 1,
-            margin: 0,
-          }}
-        >
-          ABOUT
-        </h1>
-      </div>
+      <PageTitle>CAREER</PageTitle>
 
-      {/* Scrollable content area */}
+      {/* Scrollable content area, as wide as the window so nothing is cut off while it slides in */}
       <div
         className="page-scroll flex flex-1"
-        style={{ overflowY: "auto", paddingTop: isMobile ? 20 : 32, minHeight: 0 }}
+        style={{
+          overflowY: "auto",
+          minHeight: 0,
+          margin: isMobile ? "0 -20px" : "0 -48px",
+          padding: isMobile ? "20px 20px 0" : "32px 48px 0",
+        }}
       >
-        <div style={{ width: "100%", maxWidth: 820, paddingBottom: 40 }}>
+        <motion.div
+          initial="initial"
+          animate="animate"
+          variants={pageStagger}
+          style={{ width: "100%", maxWidth: 820, paddingBottom: 40 }}
+        >
           {/* Profile header */}
-          <div
+          <motion.div
+            variants={slideInItem}
             className="flex items-center"
             style={{ gap: 18, marginBottom: 24 }}
           >
@@ -100,7 +102,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
             <div>
               <h2
                 style={{
-                  fontFamily: "var(--font-barlow-condensed)",
+                  fontFamily: "var(--font-rajdhani)",
                   fontWeight: 700,
                   fontSize: isMobile ? 22 : 32,
                   color: "var(--text-primary)",
@@ -114,7 +116,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
 
               <div
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 15,
                   color: "var(--text-muted)",
                   marginTop: 2,
@@ -137,7 +139,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                   >
                     <span
                       style={{
-                        fontFamily: "var(--font-barlow-condensed)",
+                        fontFamily: "var(--font-rajdhani)",
                         fontWeight: 700,
                         fontSize: 16,
                         color: "var(--accent)",
@@ -147,7 +149,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                     </span>
                     <span
                       style={{
-                        fontFamily: "var(--font-barlow)",
+                        fontFamily: "var(--font-dm-sans)",
                         fontSize: 13,
                         color: "var(--text-dim)",
                       }}
@@ -158,12 +160,13 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Tab bar */}
-          <div
+          <motion.div
+            variants={slideInItem}
             role="tablist"
-            aria-label="About sections"
+            aria-label="Career sections"
             className="flex"
             style={{
               borderBottom: "1px solid rgba(255,255,255,0.06)",
@@ -185,7 +188,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                     border: "none",
                     cursor: "pointer",
                     padding: isMobile ? "8px 14px" : "10px 20px",
-                    fontFamily: "var(--font-barlow-condensed)",
+                    fontFamily: "var(--font-rajdhani)",
                     fontWeight: active ? 700 : 500,
                     fontSize: isMobile ? 14 : 16,
                     letterSpacing: "0.03em",
@@ -213,31 +216,33 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* Tab content */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              id={`tab-panel-${activeTab}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${activeTab}`}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              variants={tabVariants}
-            >
-              {activeTab === "OVERVIEW" && <OverviewTab />}
-              {activeTab === "EXPERIENCE" && <ExperienceTab isMobile={isMobile} />}
-              {activeTab === "TOOLKIT" && <ToolkitTab isMobile={isMobile} isTablet={isTablet} />}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+          <motion.div variants={slideInItem}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeTab}
+                id={`tab-panel-${activeTab}`}
+                role="tabpanel"
+                aria-labelledby={`tab-${activeTab}`}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                variants={tabVariants}
+              >
+                {activeTab === "OVERVIEW" && <OverviewTab />}
+                {activeTab === "EXPERIENCE" && <ExperienceTab isMobile={isMobile} />}
+                {activeTab === "TOOLKIT" && <ToolkitTab isMobile={isMobile} isTablet={isTablet} />}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
       </div>
 
       {/* Back button */}
       <div className="flex justify-end" style={{ paddingTop: 12 }}>
-        <BackButton href="/" />
+        <BackButton href="/" escKey />
       </div>
     </div>
   );
@@ -261,7 +266,7 @@ function OverviewTab() {
           <p
             key={i}
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 16,
               color: "var(--text-body)",
               lineHeight: 1.75,
@@ -285,7 +290,7 @@ function OverviewTab() {
         <div
           className="flex items-center"
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 13,
             fontWeight: 500,
             letterSpacing: "0.03em",
@@ -309,7 +314,7 @@ function OverviewTab() {
         </div>
         <p
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 16,
             color: "var(--text-body)",
             lineHeight: 1.6,
@@ -332,7 +337,7 @@ function OverviewTab() {
         >
           <div
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 13,
               fontWeight: 500,
               letterSpacing: "0.03em",
@@ -348,7 +353,7 @@ function OverviewTab() {
                 <div>
                   <span
                     style={{
-                      fontFamily: "var(--font-barlow)",
+                      fontFamily: "var(--font-dm-sans)",
                       fontSize: 16,
                       color: "var(--text-primary)",
                     }}
@@ -357,7 +362,7 @@ function OverviewTab() {
                   </span>
                   <span
                     style={{
-                      fontFamily: "var(--font-barlow)",
+                      fontFamily: "var(--font-dm-sans)",
                       fontSize: 14,
                       color: "var(--text-dim)",
                       marginLeft: 8,
@@ -368,7 +373,7 @@ function OverviewTab() {
                 </div>
                 <span
                   style={{
-                    fontFamily: "var(--font-barlow)",
+                    fontFamily: "var(--font-dm-sans)",
                     fontSize: 13,
                     color: "var(--accent)",
                     letterSpacing: "0.03em",
@@ -417,7 +422,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
       >
         <div
           style={{
-            fontFamily: "var(--font-barlow)",
+            fontFamily: "var(--font-dm-sans)",
             fontSize: 14,
             color: "var(--text-dim)",
             width: isMobile ? undefined : 136,
@@ -430,7 +435,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
         <div>
           <div
             style={{
-              fontFamily: "var(--font-barlow-condensed)",
+              fontFamily: "var(--font-rajdhani)",
               fontWeight: 700,
               fontSize: 19,
               color: "var(--text-primary)",
@@ -441,7 +446,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 15,
               color: "var(--accent)",
               marginTop: 2,
@@ -451,7 +456,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 15,
               color: "var(--text-dim)",
               marginTop: 4,
@@ -495,7 +500,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
           {/* Period */}
           <div
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 14,
               color: "var(--text-dim)",
               width: isMobile ? undefined : 136,
@@ -511,7 +516,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
               <div
                 style={{
-                  fontFamily: "var(--font-barlow-condensed)",
+                  fontFamily: "var(--font-rajdhani)",
                   fontWeight: 700,
                   fontSize: 19,
                   color: "var(--text-primary)",
@@ -522,7 +527,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
               </div>
               <span
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 13,
                   color: "var(--text-dim)",
                   letterSpacing: "0.03em",
@@ -533,7 +538,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             </div>
             <div
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 15,
                 color: "var(--accent)",
                 marginTop: 2,
@@ -543,7 +548,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
             </div>
             <div
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 15,
                 color: "var(--text-dim)",
                 marginTop: 4,
@@ -558,7 +563,7 @@ function ExperienceTab({ isMobile }: { isMobile: boolean }) {
                   <span
                     key={tag}
                     style={{
-                      fontFamily: "var(--font-barlow)",
+                      fontFamily: "var(--font-dm-sans)",
                       fontSize: 13,
                       color: "var(--text-dim)",
                       background: "rgba(255,255,255,0.03)",
@@ -609,7 +614,7 @@ function ToolkitTab({ isMobile, isTablet }: { isMobile: boolean; isTablet: boole
         >
           <div
             style={{
-              fontFamily: "var(--font-barlow)",
+              fontFamily: "var(--font-dm-sans)",
               fontSize: 13,
               fontWeight: 500,
               letterSpacing: "0.03em",
@@ -624,7 +629,7 @@ function ToolkitTab({ isMobile, isTablet }: { isMobile: boolean; isTablet: boole
               <div key={tool.name} className="flex items-center justify-between">
                 <span
                   style={{
-                    fontFamily: "var(--font-barlow)",
+                    fontFamily: "var(--font-dm-sans)",
                     fontSize: 16,
                     color: "var(--text-primary)",
                   }}
@@ -633,7 +638,7 @@ function ToolkitTab({ isMobile, isTablet }: { isMobile: boolean; isTablet: boole
                 </span>
                 <span
                   style={{
-                    fontFamily: "var(--font-barlow)",
+                    fontFamily: "var(--font-dm-sans)",
                     fontSize: 13,
                     color: "var(--text-dim)",
                   }}

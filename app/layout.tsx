@@ -1,23 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { DM_Sans, Rajdhani } from "next/font/google";
 import "./globals.css";
 
 import BackgroundController from "@/components/background/BackgroundController";
 import Header from "@/components/layout/Header";
 import StatusBar from "@/components/layout/StatusBar";
+import MainMenu from "@/components/main-menu/MainMenu";
 import MotionProvider from "@/components/layout/MotionProvider";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
+const rajdhani = Rajdhani({
+  variable: "--font-rajdhani",
   subsets: ["latin"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
-const barlow = Barlow({
-  variable: "--font-barlow",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
@@ -73,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${barlow.variable} h-full`}
+      className={`${rajdhani.variable} ${dmSans.variable} h-full`}
     >
       <body className="h-full overflow-hidden antialiased">
         <MotionProvider>
@@ -92,7 +92,7 @@ export default function RootLayout({
           <StatusBar />
 
           {/* Layer 2: page content */}
-          <div
+          <main
             id="main-content"
             className="relative z-10 h-full"
             style={{
@@ -100,8 +100,9 @@ export default function RootLayout({
               paddingBottom: "var(--status-height)",
             }}
           >
+            <MainMenu />
             {children}
-          </div>
+          </main>
         </MotionProvider>
       </body>
     </html>

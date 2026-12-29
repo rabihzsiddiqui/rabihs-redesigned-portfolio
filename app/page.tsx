@@ -1,11 +1,8 @@
 // app/page.tsx — Main menu (/)
-// Full-viewport, no scroll. Menu on the left in wide windows, at the bottom in tall ones.
-// The layout wrapper in app/layout.tsx already handles header/status-bar padding,
-// so `h-full` here fills the remaining content area.
+// The menu itself is components/main-menu/MainMenu.tsx, placed in the layout so that
+// it can slide out when another page opens. This page only adds the metadata.
 
 import type { Metadata } from "next";
-import MainNav from "@/components/main-menu/MainNav";
-import SecondaryNav from "@/components/main-menu/SecondaryNav";
 
 export const metadata: Metadata = {
   title: "Rabih Siddiqui",
@@ -17,18 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return (
-    <main className="menu">
-      {/* Screen-reader heading — visually hidden, gives the page an h1 for a11y */}
-      <h1 className="sr-only">Rabih Siddiqui — Portfolio</h1>
-
-      <div>
-        {/* Primary nav: PROJECTS + ABOUT */}
-        <MainNav />
-
-        {/* Secondary nav: GITHUB, LINKEDIN, RESUME */}
-        <SecondaryNav />
-      </div>
-    </main>
-  );
+  return null;
 }

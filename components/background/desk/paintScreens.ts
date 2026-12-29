@@ -7,7 +7,7 @@
 export type Ctx = CanvasRenderingContext2D;
 
 export interface Fonts {
-  /** Condensed italic used across the site */
+  /** Italic used across the site */
   display: string;
   body: string;
 }
@@ -61,11 +61,15 @@ export interface MainContent {
   name: string;
   degree: string;
   school: string;
+  quote: readonly [string, string];
 }
 
+/** What can slide in over the wallpaper. "site" is this website, small. */
+export type MainView = "projects" | "career" | "about" | "site";
+
 export interface MainState {
-  /** Which overlay is on screen, and how far it has slid in (0..1) */
-  view: "projects" | "about";
+  /** Which view is on screen, and how far it has slid in (0..1) */
+  view: MainView;
   amount: number;
   /** 1 hides the clock and the dock, so nothing readable sits behind the text of a page */
   quiet: number;
@@ -186,7 +190,7 @@ function paintProjects(ctx: Ctx, W: number, H: number, fonts: Fonts, content: Ma
   });
 }
 
-function paintAbout(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
+function paintCareer(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
   const u = W / 2048;
   const [first, ...rest] = content.name.toUpperCase().split(" ");
   label(ctx, first, 150 * u - slide, 470 * u, `italic 700 ${250 * u}px ${fonts.display}`, "#ffffff");
@@ -197,6 +201,64 @@ function paintAbout(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainC
   label(ctx, content.degree.toUpperCase(), 140 * u + slide, 846 * u, `600 ${72 * u}px ${fonts.display}`, "#dbe8ff");
   label(ctx, content.school.toUpperCase(), 140 * u + slide, 918 * u, `600 ${48 * u}px ${fonts.display}`, "#a9c3f2");
 }
+
+function paintQuote(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
+  const u = W / 2048;
+  // The second line sits on a plate, like a chosen menu item
+  const first = `\u201c${content.quote[0]}`;
+  const second = `${content.quote[1]}\u201d`;
+  const font = `italic 700 ${222 * u}px ${fonts.display}`;
+  ctx.font = font;
+  const wide = ctx.measureText(second).width;
+  const x = 176 * u;
+  label(ctx, first, x - slide, 506 * u, font, "#ffffff");
+  ctx.fillStyle = ORANGE;
+  slab(ctx, x - 66 * u + slide, 576 * u, wide + 96 * u, 246 * u, 52 * u);
+  ctx.fill();
+  label(ctx, second, x - 14 * u + slide * 1.4, 772 * u, font, "#14204a");
+}
+
+/** This site, small: the menu over the wallpaper. */
+function paintSite(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
+  const u = W / 2048;
+  const g = ctx.createLinearGradient(0, 0, W * 0.66, 0);
+  g.addColorStop(0, "rgba(9,17,46,0.92)");
+  g.addColorStop(1, "rgba(9,17,46,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Header: name of the site, name card, contact
+  label(ctx, "RABIH.APP", 104 * u, 124 * u, `700 ${58 * u}px ${fonts.display}`, "#ffffff");
+  box(ctx, W - 676 * u, 56 * u, 460 * u, 96 * u, 8 * u, "rgba(7,11,28,0.94)");
+  box(ctx, W - 676 * u, 56 * u, 96 * u, 96 * u, 8 * u, "#1d56c9");
+  label(ctx, content.name.toUpperCase(), W - 552 * u, 119 * u, `700 ${42 * u}px ${fonts.display}`, "#ffffff");
+  box(ctx, W - 196 * u, 56 * u, 96 * u, 96 * u, 8 * u, "rgba(9,17,46,0.7)");
+  ctx.strokeStyle = ORANGE;
+  ctx.lineWidth = 5 * u;
+  ctx.beginPath();
+  ctx.roundRect(W - 170 * u, 84 * u, 44 * u, 36 * u, 5 * u);
+  ctx.moveTo(W - 168 * u, 90 * u);
+  ctx.lineTo(W - 148 * u, 106 * u);
+  ctx.lineTo(W - 128 * u, 90 * u);
+  ctx.stroke();
+
+  // Menu, with the first item chosen
+  const big = `italic 700 ${190 * u}px ${fonts.display}`;
+  const medium = `italic 700 ${138 * u}px ${fonts.display}`;
+  ctx.font = big;
+  const wide = ctx.measureText("PROJECTS").width;
+  ctx.fillStyle = ORANGE;
+  slab(ctx, 70 * u - slide, 352 * u, wide + 96 * u, 204 * u, 43 * u);
+  ctx.fill();
+  label(ctx, "PROJECTS", 126 * u - slide, 518 * u, big, "#14204a");
+  label(ctx, "CAREER", 104 * u - slide * 1.6, 702 * u, medium, "#ffffff");
+  label(ctx, "ABOUT", 100 * u - slide * 2.2, 836 * u, medium, "#ffffff");
+  ["GITHUB", "LINKEDIN", "RESUME"].forEach((link, i) => {
+    label(ctx, link, 104 * u - slide * 2.8, (930 + i * 58) * u, `600 ${44 * u}px ${fonts.display}`, "#e3ebfd");
+  });
+}
+
+const VIEWS = { projects: paintProjects, career: paintCareer, about: paintQuote, site: paintSite };
 
 export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpaper: Wallpaper, content: MainContent, state: MainState) {
   ctx.globalAlpha = 1;
@@ -209,14 +271,14 @@ export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpape
   }
   if (eased > 0) {
     ctx.globalAlpha = eased;
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "rgba(22,34,78,0.95)");
-    g.addColorStop(1, "rgba(40,38,92,0.86)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    const slide = (1 - eased) * W * 0.045;
-    if (state.view === "projects") paintProjects(ctx, W, H, fonts, content, slide);
-    else paintAbout(ctx, W, H, fonts, content, slide);
+    if (state.view !== "site") {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "rgba(22,34,78,0.95)");
+      g.addColorStop(1, "rgba(40,38,92,0.86)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    VIEWS[state.view](ctx, W, H, fonts, content, (1 - eased) * W * 0.045);
   }
   ctx.globalAlpha = 1;
 }
@@ -236,6 +298,7 @@ import { setSceneFocus } from "@/lib/sceneFocus";
 
 const NAV_ITEMS = [
   { label: "PROJECTS", href: "/projects" },
+  { label: "CAREER", href: "/career" },
   { label: "ABOUT", href: "/about" },
 ] as const;
 
@@ -350,12 +413,12 @@ export function paintCode(ctx: Ctx, W: number, H: number, fonts: Fonts) {
 
   // Code
   const size = 21.5 * u;
-  const lh = 28.6 * u;
+  const lh = 28 * u;
   ctx.font = `400 ${size}px ${MONO}`;
   const advance = ctx.measureText("M").width;
   const top = 158 * u;
   const lines = CODE.split("\n");
-  const current = 24;
+  const current = 25;
   ctx.fillStyle = "rgba(120,150,230,0.11)";
   ctx.fillRect(74 * u, top + current * lh - 21 * u, W - 190 * u, lh);
   lines.forEach((line, i) => {
@@ -400,7 +463,7 @@ export function paintCode(ctx: Ctx, W: number, H: number, fonts: Fonts) {
   ctx.fillStyle = "#2a4488";
   ctx.fillRect(0, H - 38 * u, W, 38 * u);
   label(ctx, "main", 30 * u, H - 11 * u, `500 ${20 * u}px ${fonts.body}`, "#ffffff");
-  label(ctx, "Ln 25, Col 3    UTF-8    TypeScript JSX", W - 26 * u, H - 11 * u, `500 ${20 * u}px ${fonts.body}`, "#d6e0f7", "right");
+  label(ctx, "Ln 26, Col 3    UTF-8    TypeScript JSX", W - 26 * u, H - 11 * u, `500 ${20 * u}px ${fonts.body}`, "#d6e0f7", "right");
 }
 
 // ── Laptop: design tool ───────────────────────────────────────────────────────
@@ -428,7 +491,7 @@ export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpa
   box(ctx, 1396 * u, 11 * u, 96 * u, 30 * u, 7 * u, "#3f7de0");
   label(ctx, "Share", 1444 * u, 32 * u, `600 ${16 * u}px ${fonts.body}`, "#ffffff", "center");
   label(ctx, "Layers", 20 * u, 84 * u, `600 ${16 * u}px ${fonts.body}`, "#ffffff");
-  const layers: [string, number][] = [["Main menu", 0], ["Logo", 1], ["Menu items", 1], ["Projects", 2], ["About", 2], ["Player card", 1], ["Desk scene", 1], ["Projects page", 0], ["Tile", 1], ["Tile / hover", 1], ["Mobile", 0], ["Menu items", 1], ["Desk scene", 1], ["Type", 0], ["Colour", 0]];
+  const layers: [string, number][] = [["Main menu", 0], ["Logo", 1], ["Menu items", 1], ["Projects", 2], ["Career", 2], ["About", 2], ["Player card", 1], ["Desk scene", 1], ["Projects page", 0], ["Tile", 1], ["Tile / hover", 1], ["Mobile", 0], ["Menu items", 1], ["Desk scene", 1], ["Type", 0], ["Colour", 0]];
   layers.forEach(([name, depth], i) => {
     const y = (112 + i * 32) * u;
     if (i === 3) box(ctx, 8 * u, y - 6 * u, 228 * u, 30 * u, 6 * u, "#3a56a8");
@@ -456,17 +519,17 @@ export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpa
   frame(300, 112, 596, 336, "Main menu");
   label(ctx, "RABIH", 330 * u, 178 * u, `italic 700 ${52 * u}px ${fonts.display}`, "#ffffff");
   ctx.fillStyle = ORANGE;
-  slab(ctx, 324 * u, 224 * u, 206 * u, 54 * u, 10 * u);
+  slab(ctx, 324 * u, 224 * u, 240 * u, 54 * u, 10 * u);
   ctx.fill();
   label(ctx, "PROJECTS", 346 * u, 268 * u, `italic 700 ${50 * u}px ${fonts.display}`, "#14204a");
-  label(ctx, "ABOUT", 344 * u, 326 * u, `italic 700 ${40 * u}px ${fonts.display}`, "#ffffff");
-  label(ctx, "CONTACT", 342 * u, 366 * u, `italic 600 ${26 * u}px ${fonts.display}`, "#cfe0ff");
-  label(ctx, "RESUME", 340 * u, 396 * u, `italic 600 ${26 * u}px ${fonts.display}`, "#cfe0ff");
+  label(ctx, "CAREER", 344 * u, 324 * u, `italic 700 ${38 * u}px ${fonts.display}`, "#ffffff");
+  label(ctx, "ABOUT", 342 * u, 364 * u, `italic 700 ${38 * u}px ${fonts.display}`, "#ffffff");
+  label(ctx, "RESUME", 340 * u, 402 * u, `600 ${22 * u}px ${fonts.display}`, "#cfe0ff");
   // Selection box on the highlighted item
   ctx.strokeStyle = "#4aa3ff";
   ctx.lineWidth = 2.6 * u;
-  ctx.strokeRect(318 * u, 218 * u, 226 * u, 66 * u);
-  for (const [hx, hy] of [[318, 218], [544, 218], [318, 284], [544, 284]]) {
+  ctx.strokeRect(318 * u, 218 * u, 256 * u, 66 * u);
+  for (const [hx, hy] of [[318, 218], [574, 218], [318, 284], [574, 284]]) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect((hx - 5) * u, (hy - 5) * u, 10 * u, 10 * u);
     ctx.strokeRect((hx - 5) * u, (hy - 5) * u, 10 * u, 10 * u);
@@ -474,14 +537,14 @@ export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpa
   // Pointer with a name tag
   ctx.fillStyle = "#ff6f61";
   ctx.beginPath();
-  ctx.moveTo(566 * u, 262 * u);
-  ctx.lineTo(590 * u, 286 * u);
-  ctx.lineTo(577 * u, 287 * u);
-  ctx.lineTo(570 * u, 299 * u);
+  ctx.moveTo(592 * u, 262 * u);
+  ctx.lineTo(616 * u, 286 * u);
+  ctx.lineTo(603 * u, 287 * u);
+  ctx.lineTo(596 * u, 299 * u);
   ctx.closePath();
   ctx.fill();
-  box(ctx, 588 * u, 292 * u, 62 * u, 26 * u, 6 * u, "#ff6f61");
-  label(ctx, "Rabih", 619 * u, 310 * u, `600 ${15 * u}px ${fonts.body}`, "#ffffff", "center");
+  box(ctx, 614 * u, 292 * u, 62 * u, 26 * u, 6 * u, "#ff6f61");
+  label(ctx, "Rabih", 645 * u, 310 * u, `600 ${15 * u}px ${fonts.body}`, "#ffffff", "center");
 
   // Projects frame
   label(ctx, "Projects page", 300 * u, 498 * u, small, "#8fa3d8");
@@ -510,22 +573,23 @@ export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpa
   frame(952, 112, 236, 500, "Mobile");
   label(ctx, "RABIH", 972 * u, 168 * u, `italic 700 ${40 * u}px ${fonts.display}`, "#ffffff");
   ctx.fillStyle = ORANGE;
-  slab(ctx, 966 * u, 412 * u, 168 * u, 42 * u, 8 * u);
+  slab(ctx, 966 * u, 412 * u, 190 * u, 42 * u, 8 * u);
   ctx.fill();
   label(ctx, "PROJECTS", 982 * u, 446 * u, `italic 700 ${38 * u}px ${fonts.display}`, "#14204a");
-  label(ctx, "ABOUT", 980 * u, 494 * u, `italic 700 ${32 * u}px ${fonts.display}`, "#ffffff");
-  label(ctx, "CONTACT", 978 * u, 528 * u, `italic 600 ${22 * u}px ${fonts.display}`, "#cfe0ff");
+  label(ctx, "CAREER", 980 * u, 492 * u, `italic 700 ${30 * u}px ${fonts.display}`, "#ffffff");
+  label(ctx, "ABOUT", 978 * u, 524 * u, `italic 700 ${30 * u}px ${fonts.display}`, "#ffffff");
+  label(ctx, "RESUME", 976 * u, 556 * u, `600 ${20 * u}px ${fonts.display}`, "#cfe0ff");
 
   // Colour chips and type sample
   label(ctx, "Colour", 952 * u, 664 * u, small, "#8fa3d8");
   ["#14204a", "#1b2a55", "#4a68b8", "#cfe0ff", ORANGE].forEach((c, i) => box(ctx, (952 + i * 50) * u, 676 * u, 40 * u, 40 * u, 8 * u, c));
   label(ctx, "Type", 952 * u, 762 * u, small, "#8fa3d8");
-  label(ctx, "Aa Barlow", 950 * u, 822 * u, `italic 700 ${56 * u}px ${fonts.display}`, "#ffffff");
-  label(ctx, "Condensed Bold Italic", 952 * u, 852 * u, small, "#c3d0f2");
+  label(ctx, "Aa Rajdhani", 950 * u, 822 * u, `italic 700 ${56 * u}px ${fonts.display}`, "#ffffff");
+  label(ctx, "Bold Italic", 952 * u, 852 * u, small, "#c3d0f2");
 
   // Properties
   label(ctx, "Design", 1282 * u, 84 * u, `600 ${16 * u}px ${fonts.body}`, "#ffffff");
-  const props: [string, string][] = [["X  24", "Y  112"], ["W  206", "H  54"], ["Skew  -9", "R  0"]];
+  const props: [string, string][] = [["X  24", "Y  112"], ["W  240", "H  54"], ["Skew  -9", "R  0"]];
   props.forEach(([a, b], i) => {
     box(ctx, 1282 * u, (104 + i * 42) * u, 98 * u, 32 * u, 6 * u, "#1a2140");
     box(ctx, 1392 * u, (104 + i * 42) * u, 98 * u, 32 * u, 6 * u, "#1a2140");
@@ -538,7 +602,7 @@ export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpa
   label(ctx, "100%", 1490 * u, 305 * u, small, "#c3d0f2", "right");
   label(ctx, "Text", 1282 * u, 366 * u, `600 ${16 * u}px ${fonts.body}`, "#ffffff");
   box(ctx, 1282 * u, 382 * u, 208 * u, 34 * u, 6 * u, "#1a2140");
-  label(ctx, "Barlow Condensed", 1294 * u, 404 * u, small, "#c3d0f2");
+  label(ctx, "Rajdhani", 1294 * u, 404 * u, small, "#c3d0f2");
 }
 
 // ── Phone: hardware monitor ───────────────────────────────────────────────────

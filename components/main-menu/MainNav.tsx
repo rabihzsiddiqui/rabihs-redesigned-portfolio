@@ -1,7 +1,7 @@
 "use client";
 
 // components/main-menu/MainNav.tsx
-// Primary navigation for the main menu: PROJECTS and ABOUT.
+// Primary navigation for the main menu: PROJECTS, CAREER and ABOUT.
 //
 // Highlighting an item, by mouse or keyboard, fills an orange plate behind it
 // and tells the 3D desk to move the camera and change the main monitor.
@@ -14,6 +14,7 @@ import { setSceneFocus } from "@/lib/sceneFocus";
 
 const NAV_ITEMS = [
   { label: "PROJECTS", href: "/projects", focus: "projects", minor: false },
+  { label: "CAREER", href: "/career", focus: "career", minor: true },
   { label: "ABOUT", href: "/about", focus: "about", minor: true },
 ] as const;
 

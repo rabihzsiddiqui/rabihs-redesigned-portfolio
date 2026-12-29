@@ -2,7 +2,7 @@
 // Tiny store that lets the main menu talk to the 3D background.
 // Highlighting a menu item sets the focus, and the scene reads it every frame.
 
-export type SceneFocus = "projects" | "about" | null;
+export type SceneFocus = "projects" | "career" | "about" | null;
 
 let focus: SceneFocus = null;
 const listeners = new Set<() => void>();

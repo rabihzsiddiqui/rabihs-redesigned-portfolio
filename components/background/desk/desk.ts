@@ -10,7 +10,6 @@
 
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import type { SceneFocus } from "@/lib/sceneFocus";
 import { DESK, type LayerName } from "./deskData";
 import { createScreens, loadScreenFonts, type ScreenName } from "./screens";
 import {
@@ -25,11 +24,12 @@ import {
   wallFragment,
   wallVertex,
 } from "./shaders";
+import type { Shot } from "./shots";
 
 export interface Desk {
   scene: THREE.Scene;
   /** Moves everything that is alive. */
-  animate(time: number, focus: SceneFocus, reading: boolean, dt: number, instant: boolean): void;
+  animate(time: number, monitor: Shot["monitor"], dt: number, instant: boolean): void;
   /** Height of the picture in pixels, for the size of the dust. */
   setHeight(pixels: number): void;
   dispose(): void;
@@ -248,9 +248,9 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
 
   return {
     scene,
-    animate(now, focus, reading, dt, instant) {
+    animate(now, monitor, dt, instant) {
       time.value = now;
-      screens.update(focus, reading, dt, instant);
+      screens.update(monitor, dt, instant);
     },
     setHeight(pixels) {
       height.value = pixels * 3.3;

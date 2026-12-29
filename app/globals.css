@@ -42,6 +42,10 @@
   --header-height: 72px;
   --status-height: 36px;
 
+  /* About: size of its text. The column and the slanted panel follow from it. */
+  --story-type: clamp(16px, 1.75vh, 22px);
+  --story-width: calc(var(--story-type) * 34);
+
   /* Motion */
   --motion-hover: 250ms ease;
   --motion-panel: 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -53,8 +57,8 @@
 /* ── Tailwind theme extension ──────────────────────────────── */
 
 @theme inline {
-  --font-display: var(--font-barlow-condensed);
-  --font-body: var(--font-barlow);
+  --font-display: var(--font-rajdhani);
+  --font-body: var(--font-dm-sans);
 
   --color-bg-base: var(--bg-base);
   --color-bg-panel: var(--bg-panel);
@@ -89,7 +93,7 @@ body {
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -121,7 +125,7 @@ a:focus:not(:focus-visible) {
   background: #14204a;
   border: 1px solid var(--accent);
   border-radius: 6px;
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -207,14 +211,19 @@ a:focus:not(:focus-visible) {
 .scene-live,
 .scene-shade-menu,
 .scene-shade-page,
-.scene-shade-about {
+.scene-shade-career {
   position: absolute;
   inset: 0;
 }
 
 .scene-still {
   background: #071026 url("/desk/still-wide.webp") center / cover no-repeat;
-  transition: filter 600ms ease;
+  transition: filter 600ms ease, transform 900ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* Projects: the camera tilts up. The live scene moves its own camera. */
+.scene[data-page="projects"] .scene-still {
+  transform: scale(1.5) translateY(22%);
 }
 
 /* Only the still needs this: the live scene blurs itself */
@@ -232,21 +241,66 @@ a:focus:not(:focus-visible) {
   background:
     linear-gradient(90deg, rgba(8, 16, 42, 0.82) 0%, rgba(8, 16, 42, 0.5) 28%, rgba(8, 16, 42, 0) 52%),
     linear-gradient(0deg, rgba(8, 16, 42, 0.6) 0%, rgba(8, 16, 42, 0) 22%);
-  transition: opacity 600ms ease;
 }
 
-.scene-shade-page,
-.scene-shade-about {
+.scene-shade-page {
   background: linear-gradient(180deg, rgba(16, 28, 62, 0.62) 0%, rgba(12, 21, 48, 0.8) 100%);
+}
+
+.scene-shade-menu,
+.scene-shade-page,
+.scene-shade-career {
+  opacity: 0;
   transition: opacity 600ms ease;
 }
 
-/* Text on the left, the figures in full view on the right */
+.scene[data-page="menu"] .scene-shade-menu,
+.scene:not([data-page="menu"]) .scene-shade-page {
+  opacity: 1;
+}
+
+/* The tilted view is mostly wall, so it can stay brighter */
+.scene[data-page="projects"] .scene-shade-page {
+  opacity: 0.7;
+}
+
+.scene-panel {
+  display: none;
+}
+
+/* Career and About, with room to spare: text on the left, the desk in full view beside it */
 @media (min-width: 1161px) and (min-aspect-ratio: 19/20) {
-  .scene-shade-about {
+  .scene:is([data-page="career"], [data-page="about"]) .scene-shade-page {
+    opacity: 0;
+  }
+
+  .scene[data-page="career"] .scene-shade-career {
+    opacity: 1;
+  }
+
+  .scene-shade-career {
     background:
       linear-gradient(90deg, rgba(12, 22, 52, 0.84) 0, rgba(12, 22, 52, 0.78) 640px, rgba(12, 22, 52, 0) 1120px),
       linear-gradient(0deg, rgba(8, 16, 42, 0.7) 0%, rgba(8, 16, 42, 0) 24%);
+  }
+
+  /* One big slanted panel that slides in with About, and out again */
+  .scene-panel {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 -20vh;
+    /* Text, some air, half the lean, and what hangs off the screen on the left */
+    width: calc(76px + var(--story-width) + 10.6vh + 20vh);
+    background: rgba(13, 23, 56, 0.92);
+    border-right: 5px solid var(--accent);
+    transform: translateX(-115%) skewX(-12deg);
+    visibility: hidden;
+    transition: transform 560ms cubic-bezier(0.2, 0.8, 0.3, 1), visibility 560ms;
+  }
+
+  .scene[data-page="about"] .scene-panel {
+    transform: skewX(-12deg);
+    visibility: visible;
   }
 }
 
@@ -260,11 +314,21 @@ a:focus:not(:focus-visible) {
   }
 }
 
+/* ── Page titles ───────────────────────────────────────────── */
+
+.page-title {
+  margin: 0;
+  font: italic 700 clamp(36px, 5vw, 56px) / 1 var(--font-rajdhani), sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
 /* ── Main menu ─────────────────────────────────────────────── */
 
 .menu {
+  position: absolute;
+  inset: var(--header-height) 0 var(--status-height);
   display: flex;
-  height: 100%;
   align-items: center;
   padding-left: clamp(20px, 4vw, 48px);
 }
@@ -281,8 +345,8 @@ a:focus:not(:focus-visible) {
   isolation: isolate;
   padding: 2px 28px 6px 14px;
   margin-left: -14px;
-  font: italic 700 clamp(46px, 5.6vw, 84px) / 0.98 var(--font-barlow-condensed), sans-serif;
-  letter-spacing: 0.005em;
+  font: italic 700 clamp(46px, 5.2vw, 96px) / 0.98 var(--font-rajdhani), sans-serif;
+  letter-spacing: 0.02em;
   color: #ffffff;
   text-decoration: none;
   text-shadow: 0 2px 14px rgba(6, 13, 38, 0.55);
@@ -290,7 +354,7 @@ a:focus:not(:focus-visible) {
 }
 
 .menu-item.is-minor {
-  font-size: clamp(34px, 3.9vw, 58px);
+  font-size: clamp(34px, 3.7vw, 66px);
 }
 
 .menu-item::before {
@@ -325,7 +389,7 @@ a:focus:not(:focus-visible) {
 }
 
 .menu-link {
-  font: 600 22px / 1.2 var(--font-barlow-condensed), sans-serif;
+  font: 600 22px / 1.2 var(--font-rajdhani), sans-serif;
   letter-spacing: 0.03em;
   color: #e3ebfd;
   text-decoration: none;
@@ -364,7 +428,7 @@ a:focus:not(:focus-visible) {
   border: 0;
   background: none;
   cursor: pointer;
-  font: italic 700 21px / 1 var(--font-barlow-condensed), sans-serif;
+  font: italic 700 21px / 1 var(--font-rajdhani), sans-serif;
   letter-spacing: 0.02em;
   color: #ffffff;
   text-decoration: none;
@@ -398,7 +462,7 @@ a:focus:not(:focus-visible) {
 }
 
 .plate kbd {
-  font: 600 13px / 1 var(--font-barlow-condensed), sans-serif;
+  font: 600 13px / 1 var(--font-rajdhani), sans-serif;
   padding: 4px 6px;
   border-radius: 3px;
   background: #ffffff;
@@ -414,7 +478,7 @@ a:focus:not(:focus-visible) {
   flex-direction: column;
   --tile-width: clamp(min(300px, 28vw), 21vw, 400px);
   width: var(--tile-width);
-  height: min(calc(var(--tile-width) * 1.4), 56vh);
+  height: min(calc(var(--tile-width) * 1.4), 56vh, calc(100vh - 300px));
   padding: 0;
   border: 2px solid transparent;
   border-radius: 4px;
@@ -473,16 +537,16 @@ a:focus:not(:focus-visible) {
 }
 
 .tile-name {
-  font: italic 700 42px / 1 var(--font-barlow-condensed), sans-serif;
+  font: italic 700 min(42px, calc(var(--tile-width) * 0.14)) / 1 var(--font-rajdhani), sans-serif;
 }
 
 .tile-note {
-  font: 400 16px / 1.35 var(--font-barlow), sans-serif;
+  font: 400 16px / 1.35 var(--font-dm-sans), sans-serif;
   margin-top: 6px;
 }
 
 .tile-count {
-  font: 600 18px / 1 var(--font-barlow-condensed), sans-serif;
+  font: 600 18px / 1 var(--font-rajdhani), sans-serif;
   margin-top: 12px;
 }
 
@@ -494,7 +558,7 @@ a:focus:not(:focus-visible) {
   border-radius: 3px;
   background: #ffffff;
   color: var(--text-on-accent);
-  font: 700 16px / 1 var(--font-barlow-condensed), sans-serif;
+  font: 700 16px / 1 var(--font-rajdhani), sans-serif;
 }
 
 @media (max-width: 767px) {
@@ -528,6 +592,13 @@ a:focus:not(:focus-visible) {
   .tile-count {
     margin-top: 6px;
   }
+
+  /* On the picture, clear of the longer names */
+  .tile-badge {
+    inset: auto auto 8px 8px;
+    padding: 3px 7px;
+    font-size: 14px;
+  }
 }
 
 /* ── Project cards: a neon sign on the wall of the desk scene ── */
@@ -554,7 +625,114 @@ a:focus:not(:focus-visible) {
     drop-shadow(0 0 9px var(--sign));
 }
 
-/* Long pages fade out at the bottom edge while there is more to scroll to */
+/* ── About: what people say on slanted plates, the answers below ── */
+
+.story {
+  --gap: calc(var(--story-type) * 0.95);
+  max-width: var(--story-width);
+  padding: calc(var(--gap) * 1.4) 0 40px;
+  font: 400 var(--story-type) / 1.55 var(--font-dm-sans), sans-serif;
+  color: var(--text-body);
+}
+
+.story p {
+  margin: 0;
+}
+
+.story p + p {
+  margin-top: var(--gap);
+}
+
+/* Tight enough to show all of it at once in a laptop's browser window */
+@media (max-height: 780px) {
+  .story {
+    --gap: calc(var(--story-type) * 0.72);
+  }
+}
+
+.story a {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 120ms ease;
+}
+
+.story a:hover {
+  color: #ffffff;
+}
+
+.said {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin: 0 0 calc(var(--gap) * 1.25) 0.2em;
+  padding: 0.16em 0.62em 0.2em 0.5em;
+  font: italic 700 min(2.8em, 6.2vw) / 1.05 var(--font-rajdhani), sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--text-on-accent);
+}
+
+.said::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--accent);
+  transform: skewX(-12deg);
+}
+
+.said.is-minor {
+  margin-top: calc(var(--gap) * 1.9);
+  margin-bottom: var(--gap);
+  font-size: 1.95em;
+  color: #ffffff;
+}
+
+.said.is-minor::before {
+  background: #3c5590;
+}
+
+@media (max-width: 760px) {
+  .said:not(.is-minor) {
+    font-size: min(2.8em, 10.6vw);
+  }
+
+  .said span {
+    display: block;
+  }
+}
+
+/* Long pages fade out at the bottom edge while there is more to scroll to.
+   Browsers that can't tie the fade to the scroll position always show it. */
+@property --fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-until-end {
+  0%,
+  85% {
+    --fade: 36px;
+  }
+}
+
 .page-scroll {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  --fade: 36px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+}
+
+@supports (animation-timeline: scroll()) {
+  .page-scroll {
+    --fade: 0px;
+    animation: fade-until-end linear;
+    animation-timeline: scroll(self);
+  }
+
+  .story {
+    padding-bottom: 8px;
+  }
 }

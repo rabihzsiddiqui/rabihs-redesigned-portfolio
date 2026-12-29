@@ -62,7 +62,7 @@ export default async function ProjectDetailPage({
       <div style={{ marginBottom: 20 }}>
         <h1
           style={{
-            fontFamily: "var(--font-barlow-condensed)",
+            fontFamily: "var(--font-rajdhani)",
             fontWeight: 700,
             fontSize: "clamp(30px, 5vw, 48px)",
             fontStyle: "italic",
@@ -91,7 +91,7 @@ export default async function ProjectDetailPage({
             <div className="flex items-center" style={{ gap: 6 }}>
               <span
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 13,
                   color: "var(--text-dim)",
                   letterSpacing: "0.03em",
@@ -101,7 +101,7 @@ export default async function ProjectDetailPage({
               </span>
               <span
                 style={{
-                  fontFamily: "var(--font-barlow-condensed)",
+                  fontFamily: "var(--font-rajdhani)",
                   fontWeight: 600,
                   fontSize: 16,
                   color: "var(--text-body)",
@@ -121,7 +121,7 @@ export default async function ProjectDetailPage({
             <div className="flex items-center" style={{ gap: 6 }}>
               <span
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 13,
                   color: "var(--text-dim)",
                   letterSpacing: "0.03em",
@@ -131,7 +131,7 @@ export default async function ProjectDetailPage({
               </span>
               <span
                 style={{
-                  fontFamily: "var(--font-barlow-condensed)",
+                  fontFamily: "var(--font-rajdhani)",
                   fontWeight: 600,
                   fontSize: 16,
                   color: "var(--text-body)",
@@ -153,7 +153,7 @@ export default async function ProjectDetailPage({
                 <span
                   key={tag}
                   style={{
-                    fontFamily: "var(--font-barlow)",
+                    fontFamily: "var(--font-dm-sans)",
                     fontSize: 13,
                     color: "var(--text-dim)",
                     background: "rgba(255,255,255,0.04)",
@@ -193,7 +193,7 @@ export default async function ProjectDetailPage({
           >
             <div
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 13,
                 fontWeight: 500,
                 letterSpacing: "0.03em",
@@ -205,7 +205,7 @@ export default async function ProjectDetailPage({
             </div>
             <p
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 16,
                 color: "var(--text-body)",
                 lineHeight: 1.75,
@@ -227,7 +227,7 @@ export default async function ProjectDetailPage({
           >
             <p
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 15,
                 color: "var(--text-dim)",
                 margin: 0,

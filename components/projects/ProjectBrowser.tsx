@@ -7,7 +7,8 @@
 // Level 2 (after click): project cards for the selected category.
 //
 // Transitions: AnimatePresence mode="wait" — Level 1 fades+scales out,
-// Level 2 fades+slides in with staggered card entrance.
+// Level 2 fades+slides in with staggered card entrance. Coming from the menu, the
+// camera behind the page tilts up, so the categories come down into view with it.
 //
 // ESC from Level 2 → Level 1. ESC from Level 1 → router.push("/").
 // Mobile: Level 1 is a stacked vertical list; Level 2 is a horizontal scroll.
@@ -20,6 +21,7 @@ import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 import CategoryCard, { CATEGORY_DEFS, categoryCardVariant, type CategoryId } from "./CategoryCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
 import BackButton from "@/components/layout/BackButton";
+import PageTitle from "@/components/ui/PageTitle";
 
 // ── Project slug groups ────────────────────────────────────────────────────────
 
@@ -47,10 +49,10 @@ const level1Variants: Variants = {
   },
 };
 
-// Stagger container inside Level 1
+// Stagger container inside Level 1. The first time, it leaves the camera a head start.
 const categoryRowVariants: Variants = {
   initial: {},
-  animate: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+  animate: (arriving: boolean) => ({ transition: { staggerChildren: arriving ? 0.08 : 0.1, delayChildren: arriving ? 0.32 : 0.05 } }),
   exit:    { transition: { staggerChildren: 0.05, staggerDirection: -1 } },
 };
 
@@ -88,9 +90,12 @@ const toolsStackColVariants: Variants = {
 function CategoryGrid({
   onSelect,
   isMobile,
+  arriving,
 }: {
   onSelect: (id: CategoryId) => void;
   isMobile: boolean;
+  /** True until a category has been opened: the page was just entered */
+  arriving: boolean;
 }) {
   return (
     <motion.div
@@ -103,6 +108,7 @@ function CategoryGrid({
     >
       <motion.div
         variants={categoryRowVariants}
+        custom={arriving}
         initial="initial"
         animate="animate"
         exit="exit"
@@ -120,6 +126,7 @@ function CategoryGrid({
             category={cat}
             onClick={() => onSelect(cat.id)}
             isMobile={isMobile}
+            arriving={arriving}
           />
         ))}
       </motion.div>
@@ -304,12 +311,16 @@ export default function ProjectBrowser() {
   const [selected, setSelected] = useState<CategoryId | null>(
     initialCategory && VALID_CATEGORIES.includes(initialCategory) ? initialCategory : null
   );
+  const [arriving, setArriving] = useState(true);
   const router = useRouter();
   const isMobile = useIsMobile();
   // The full card row is about 900px wide. Below that it becomes a swipeable row.
   const scrollCards = useMediaQuery("(max-width: 959px)");
 
-  const handleBack = useCallback(() => setSelected(null), []);
+  const handleBack = useCallback(() => {
+    setArriving(false);
+    setSelected(null);
+  }, []);
 
   // ESC key: Level 2 → Level 1, Level 1 → home
   useEffect(() => {
@@ -337,20 +348,7 @@ export default function ProjectBrowser() {
     >
       {/* ── Header ──────────────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "flex-end", gap: 20, marginBottom: isMobile ? 16 : 0 }}>
-        <h1
-          style={{
-            fontFamily: "var(--font-barlow-condensed)",
-            fontWeight: 700,
-            fontSize: "clamp(36px, 5vw, 56px)",
-            fontStyle: "italic",
-            color: "var(--text-primary)",
-            letterSpacing: "0.02em",
-            lineHeight: 1,
-            margin: 0,
-          }}
-        >
-          PROJECTS
-        </h1>
+        <PageTitle>PROJECTS</PageTitle>
 
         {/* Breadcrumb or count — animated transition */}
         <div
@@ -374,7 +372,7 @@ export default function ProjectBrowser() {
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 14,
                   letterSpacing: "0.03em",
                 }}
@@ -390,7 +388,7 @@ export default function ProjectBrowser() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 14,
                   color: "var(--text-dim)",
                   letterSpacing: "0.03em",
@@ -416,7 +414,7 @@ export default function ProjectBrowser() {
       >
         <AnimatePresence mode="wait">
           {!selected ? (
-            <CategoryGrid key="categories" onSelect={setSelected} isMobile={isMobile} />
+            <CategoryGrid key="categories" onSelect={setSelected} isMobile={isMobile} arriving={arriving} />
           ) : (
             <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={scrollCards} />
           )}

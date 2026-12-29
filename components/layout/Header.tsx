@@ -23,7 +23,7 @@ function ProfileCorner() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const links = [
-    { label: "Career Profile", href: "/about" },
+    { label: "Career Profile", href: "/career" },
     { label: "GitHub", href: identity.github },
     { label: "LinkedIn", href: identity.linkedin },
     { label: "Resume", href: "/Rabih_Siddiqui_Resume.pdf" },
@@ -181,7 +181,7 @@ function ProfileCorner() {
             >
               <div
                 style={{
-                  fontFamily: "var(--font-barlow-condensed)",
+                  fontFamily: "var(--font-rajdhani)",
                   fontWeight: 700,
                   fontSize: 16,
                   color: "var(--text-primary)",
@@ -194,7 +194,7 @@ function ProfileCorner() {
               </div>
               <div
                 style={{
-                  fontFamily: "var(--font-barlow)",
+                  fontFamily: "var(--font-dm-sans)",
                   fontSize: 13,
                   color: "var(--text-muted)",
                   letterSpacing: "0.03em",
@@ -245,7 +245,7 @@ function ProfileCorner() {
             />
             <span
               style={{
-                fontFamily: "var(--font-barlow)",
+                fontFamily: "var(--font-dm-sans)",
                 fontSize: 13,
                 color: "var(--text-dim)",
               }}
@@ -272,7 +272,7 @@ function ProfileLink({
   const style: React.CSSProperties = {
     display: "block",
     padding: "6px 0",
-    fontFamily: "var(--font-barlow)",
+    fontFamily: "var(--font-dm-sans)",
     fontSize: 14,
     color: "var(--text-muted)",
     textDecoration: "none",
@@ -339,7 +339,7 @@ export default function Header() {
           // Main route: wordmark at all screen sizes
           <span
             style={{
-              fontFamily: "var(--font-barlow-condensed)",
+              fontFamily: "var(--font-rajdhani)",
               fontWeight: 700,
               fontSize: 28,
               color: "var(--text-primary)",
@@ -354,7 +354,7 @@ export default function Header() {
           // Sub-routes: muted wordmark only
           <span
             style={{
-              fontFamily: "var(--font-barlow-condensed)",
+              fontFamily: "var(--font-rajdhani)",
               fontWeight: 600,
               fontSize: 16,
               color: "var(--text-dim)",
