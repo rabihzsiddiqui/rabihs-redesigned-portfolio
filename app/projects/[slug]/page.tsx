@@ -78,7 +78,7 @@ export default async function ProjectDetailPage({
 
       {/* Scrollable content area */}
       <div
-        className="flex-1"
+        className="page-scroll flex-1"
         style={{ overflowY: "auto", minHeight: 0 }}
       >
         <div style={{ maxWidth: 860, paddingBottom: 40 }}>

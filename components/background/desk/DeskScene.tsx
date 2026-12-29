@@ -1,9 +1,10 @@
 "use client";
 
-// components/background/setup/SetupScene.tsx
+// components/background/desk/DeskScene.tsx
 // Runs the 3D desk behind the interface.
 //
 // - The camera glides to a new shot when the page or the highlighted menu item changes.
+// - Reading pages get a soft blur, done on the graphics card with the glow.
 // - prefers-reduced-motion: single still frames, no camera travel, no parallax.
 // - Slow devices: resolution drops first, then the scene settles into stills.
 // - Hidden tabs draw nothing.
@@ -11,18 +12,18 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getSceneFocus, onSceneFocus } from "@/lib/sceneFocus";
-import { buildSetup } from "./buildSetup";
-import { pickShot, type Shot } from "./camera";
+import { createDesk, type Desk } from "./desk";
+import { createFinish } from "./finish";
+import { pickShot, type Shot } from "./shots";
 
-const FOV = 34;
 const SUBPAGE_FRAME_MS = 1000 / 30;
 
-interface SetupSceneProps {
+interface DeskSceneProps {
   pathname: string;
   onReady: () => void;
 }
 
-export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
+export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef(pathname);
   const wakeRef = useRef<() => void>(() => {});
@@ -43,23 +44,26 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     } catch {
       return; // No WebGL: the still image underneath stays visible.
     }
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    // The pictures already hold display colours, so nothing may convert them again
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
     host.appendChild(renderer.domElement);
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
-    let setup: ReturnType<typeof buildSetup> | null = null;
+    const camera = new THREE.PerspectiveCamera(34, 1, 2, 80);
+    const finish = createFinish(renderer);
+    const buffer = new THREE.Vector2();
+    let desk: Desk | null = null;
     let disposed = false;
     let frame = 0;
     let last = 0;
     let clock = 0;
+    let blur = 0;
+    let clear = 2;
     let quality = Math.min(window.devicePixelRatio || 1, 1.75);
     let stills = motion.matches;
     let slowFrames = 0;
@@ -73,47 +77,56 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
     const shift = new THREE.Vector2();
     const goal = new THREE.Vector3();
 
-    const shot = (): Shot => pickShot(pathRef.current, getSceneFocus(), camera.aspect);
+    const onSubpage = () => pathRef.current !== "/";
+    const shot = (): Shot => pickShot(pathRef.current, getSceneFocus(), window.innerWidth, window.innerHeight);
 
     function snap() {
       const s = shot();
       position.set(...s.position);
       target.set(...s.target);
       shift.set(...s.shift);
+      camera.fov = s.fov;
+      blur = s.blur;
+      clear = s.clear;
+    }
+
+    function setSize() {
+      renderer.setPixelRatio(quality);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.getDrawingBufferSize(buffer);
+      finish.resize(buffer.x, buffer.y);
+      desk?.setHeight(buffer.y);
     }
 
     function resize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      renderer.setPixelRatio(quality);
-      renderer.setSize(w, h);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      setSize();
       snap();
       draw();
     }
 
     function draw() {
-      if (!setup) return;
+      if (!desk) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera.position.set(position.x + sway.x, position.y + sway.y, position.z);
       camera.lookAt(target);
       camera.setViewOffset(w, h, -shift.x * w, shift.y * h, w, h);
-      renderer.render(setup.scene, camera);
+      finish.render(desk.scene, camera, blur, clear, stills ? 0 : (clock * 60) % 61);
     }
 
     function still() {
-      if (!setup) return;
+      if (!desk) return;
       snap();
-      setup.mainScreen.update(getSceneFocus(), 1, true);
+      desk.animate(clock, getSceneFocus(), onSubpage(), 1, true);
       draw();
     }
 
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
-      const onSubpage = pathRef.current !== "/";
+      const reading = onSubpage();
       const elapsed = now - last;
-      if (onSubpage && elapsed < SUBPAGE_FRAME_MS - 2) return;
+      if (reading && elapsed < SUBPAGE_FRAME_MS - 2) return;
       last = now;
       const dt = Math.min(elapsed / 1000, 0.1);
       clock += dt;
@@ -124,25 +137,28 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
       target.lerp(goal.set(...s.target), ease);
       shift.x += (s.shift[0] - shift.x) * ease;
       shift.y += (s.shift[1] - shift.y) * ease;
+      camera.fov += (s.fov - camera.fov) * ease;
+      blur += (s.blur - blur) * ease;
+      clear += (s.clear - clear) * ease;
 
-      // Slow idle drift plus a little pointer parallax
+      // Slow idle drift plus a little pointer parallax, calmer behind text
       const drift = 1 - Math.exp(-dt * 3);
-      sway.x += (pointer.x * 0.55 + Math.sin(clock * 0.22) * 0.18 - sway.x) * drift;
-      sway.y += (-pointer.y * 0.28 + Math.sin(clock * 0.17) * 0.08 - sway.y) * drift;
+      const reach = reading ? 0.5 : 1;
+      sway.x += ((pointer.x * 0.55 + Math.sin(clock * 0.22) * 0.18) * reach - sway.x) * drift;
+      sway.y += ((-pointer.y * 0.28 + Math.sin(clock * 0.17) * 0.08) * reach - sway.y) * drift;
 
-      setup!.animate(clock);
-      setup!.mainScreen.update(getSceneFocus(), dt, false);
+      desk!.animate(clock, getSceneFocus(), reading, dt, false);
       draw();
-      watchSpeed(elapsed, onSubpage);
+      watchSpeed(elapsed, reading);
     }
 
     // Judge speed over 24 frames at a time.
     // Below 24 fps: lower the resolution, then settle into stills.
     // Below 42 fps on the menu: only trim the extra sharpness of dense screens.
-    function watchSpeed(elapsed: number, onSubpage: boolean) {
+    function watchSpeed(elapsed: number, reading: boolean) {
       measured++;
-      if (elapsed > (onSubpage ? 62 : 42)) slowFrames++;
-      if (!onSubpage && elapsed > 24) softFrames++;
+      if (elapsed > (reading ? 62 : 42)) slowFrames++;
+      if (!reading && elapsed > 24) softFrames++;
       if (measured < 24) return;
       const struggling = slowFrames > 14;
       const uneven = softFrames > 14;
@@ -162,7 +178,7 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
 
     function setQuality(next: number) {
       quality = next;
-      renderer.setPixelRatio(quality);
+      setSize();
       draw(); // Resizing clears the canvas, so repaint before the browser shows it
     }
 
@@ -172,7 +188,7 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
     }
 
     function wake() {
-      if (!setup || document.hidden) return;
+      if (!desk || document.hidden) return;
       if (stills) still();
       else if (!frame) {
         last = performance.now();
@@ -205,21 +221,20 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
     renderer.domElement.addEventListener("webglcontextlost", onLost);
     const unsubscribe = onSceneFocus(wake);
 
-    // The monitor texture draws text, so wait for the display font first.
-    const face = getComputedStyle(document.documentElement).getPropertyValue("--font-barlow-condensed").trim();
-    const fonts = face ? document.fonts.load(`italic 700 40px ${face}`) : Promise.resolve([]);
-    fonts
-      .catch(() => [])
-      .then(async () => {
-        if (disposed) return;
-        setup = buildSetup(renderer);
+    // Phones get the half-size pictures
+    const small = Math.max(window.innerWidth, window.innerHeight) * quality < 1300;
+    createDesk(renderer, small)
+      .then(async (made) => {
+        if (disposed) return made.dispose();
+        desk = made;
         resize();
-        await renderer.compileAsync(setup.scene, camera);
+        await renderer.compileAsync(desk.scene, camera);
         if (disposed) return;
         resize();
         readyRef.current();
         wake();
-      });
+      })
+      .catch(() => {}); // A file did not load: the still image stays.
 
     return () => {
       disposed = true;
@@ -231,7 +246,8 @@ export default function SetupScene({ pathname, onReady }: SetupSceneProps) {
       document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", onMotion);
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
-      setup?.dispose();
+      desk?.dispose();
+      finish.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

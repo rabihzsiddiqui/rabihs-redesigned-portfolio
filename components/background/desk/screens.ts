@@ -1,0 +1,150 @@
+// components/background/desk/screens.ts
+// The four live displays.
+//
+// The main monitor reacts to the menu: clock and wallpaper by default, the project
+// list while PROJECTS is highlighted, the profile while ABOUT is. The temperature
+// display drifts by a degree or two, like the real one.
+
+import * as THREE from "three";
+import { education, identity, projects } from "@/lib/data";
+import type { SceneFocus } from "@/lib/sceneFocus";
+import { paintCode, paintDesign, paintMain, paintTemps, type Ctx, type Fonts, type Temps, type Wallpaper } from "./paintScreens";
+
+export type ScreenName = "main" | "code" | "design" | "phone";
+
+const SIZES: Record<ScreenName, [number, number]> = {
+  main: [2048, 1181],
+  code: [1080, 1912],
+  design: [1512, 981],
+  phone: [540, 1200],
+};
+
+function family(variable: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || "sans-serif";
+}
+
+/** The canvases draw text, so the site's fonts have to be there first. */
+export async function loadScreenFonts(): Promise<Fonts> {
+  const fonts = { display: family("--font-barlow-condensed"), body: family("--font-barlow") };
+  const wanted = [`600 40px ${fonts.display}`, `italic 600 40px ${fonts.display}`, `italic 700 40px ${fonts.display}`, `500 40px ${fonts.body}`, `600 40px ${fonts.body}`];
+  await Promise.all(wanted.map((font) => document.fonts.load(font).catch(() => [])));
+  return fonts;
+}
+
+/** Moves a value towards a goal by at most `step`. */
+function approach(value: number, goal: number, step: number) {
+  return goal > value ? Math.min(goal, value + step) : Math.max(goal, value - step);
+}
+
+export interface Screens {
+  textures: Record<ScreenName, THREE.CanvasTexture>;
+  /** Advances the displays. `reading` is true behind pages with text. */
+  update(focus: SceneFocus, reading: boolean, dt: number, instant: boolean): void;
+  dispose(): void;
+}
+
+export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: number, small: boolean): Screens {
+  const scale = small ? 0.6 : 1;
+  const make = (name: ScreenName) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(SIZES[name][0] * scale);
+    canvas.height = Math.round(SIZES[name][1] * scale);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.NoColorSpace;
+    texture.anisotropy = anisotropy;
+    return { ctx: canvas.getContext("2d") as Ctx, w: canvas.width, h: canvas.height, texture };
+  };
+  const main = make("main");
+  const code = make("code");
+  const design = make("design");
+  const phone = make("phone");
+  paintCode(code.ctx, code.w, code.h, fonts);
+  paintDesign(design.ctx, design.w, design.h, fonts, wallpaper);
+
+  const content = {
+    projects: projects.map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
+    name: identity.name,
+    degree: education.degree,
+    school: education.school,
+  };
+  let view: Exclude<SceneFocus, null> = "projects";
+  let amount = 0;
+  let quiet = 0;
+  let minute = 0;
+  let sinceTemps = 0;
+  const temps: Temps = { cpuLoad: 14, gpuLoad: 3, clock: 1950, cpuTemp: 48, gpuTemp: 36, fps: 240, time: "" };
+
+  const thisMinute = () => Math.floor(Date.now() / 60000);
+
+  function clock() {
+    const now = new Date();
+    return {
+      time: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, ""),
+      date: now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
+    };
+  }
+
+  function drawMain() {
+    paintMain(main.ctx, main.w, main.h, fonts, wallpaper, content, { view, amount, quiet, ...clock() });
+    main.texture.needsUpdate = true;
+  }
+
+  function drawPhone() {
+    temps.time = clock().time;
+    paintTemps(phone.ctx, phone.w, phone.h, fonts, temps);
+    phone.texture.needsUpdate = true;
+  }
+
+  minute = thisMinute();
+  drawMain();
+  drawPhone();
+
+  return {
+    textures: { main: main.texture, code: code.texture, design: design.texture, phone: phone.texture },
+    update(focus, reading, dt, instant) {
+      sinceTemps += dt;
+      if (sinceTemps > 1.6 && !instant) {
+        sinceTemps = 0;
+        const step = (value: number, low: number, high: number, by: number) =>
+          Math.min(high, Math.max(low, value + Math.round((Math.random() - 0.5) * 2 * by)));
+        temps.cpuLoad = step(temps.cpuLoad, 8, 22, 4);
+        temps.gpuLoad = step(temps.gpuLoad, 1, 7, 2);
+        temps.cpuTemp = step(temps.cpuTemp, 46, 50, 1);
+        temps.gpuTemp = step(temps.gpuTemp, 35, 38, 1);
+        temps.clock = step(temps.clock, 1905, 1995, 30);
+        drawPhone();
+      }
+
+      let stale = false;
+      const now = thisMinute();
+      if (now !== minute) {
+        minute = now;
+        drawPhone();
+        stale = true;
+      }
+
+      const hush = reading ? 1 : 0;
+      if (quiet !== hush) {
+        quiet = instant ? hush : approach(quiet, hush, dt * 2.5);
+        stale = true;
+      }
+
+      // The overlay slides out before another one slides in
+      if (focus !== null && amount === 0) view = focus;
+      const switching = focus !== null && focus !== view;
+      const goal = focus === null || switching ? 0 : 1;
+      if (instant && focus !== null && (switching || amount < 1)) {
+        view = focus;
+        amount = 1;
+        stale = true;
+      } else if (amount !== goal) {
+        amount = instant ? goal : approach(amount, goal, dt * (goal ? 3.2 : 6));
+        stale = true;
+      }
+      if (stale) drawMain();
+    },
+    dispose() {
+      for (const screen of [main, code, design, phone]) screen.texture.dispose();
+    },
+  };
+}

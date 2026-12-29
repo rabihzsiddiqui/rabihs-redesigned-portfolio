@@ -67,7 +67,7 @@ export default function AboutContent({ initialTab }: AboutContentProps) {
 
       {/* Scrollable content area */}
       <div
-        className="flex flex-1"
+        className="page-scroll flex flex-1"
         style={{ overflowY: "auto", paddingTop: isMobile ? 20 : 32, minHeight: 0 }}
       >
         <div style={{ width: "100%", maxWidth: 820, paddingBottom: 40 }}>

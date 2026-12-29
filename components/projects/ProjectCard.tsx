@@ -214,6 +214,9 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
 
   const iconSize = compact ? 52 : 76;
 
+  // Some project colours are too dark to read as text on navy
+  const linkColor = `color-mix(in srgb, ${project.color} 60%, #ffffff)`;
+
   return (
     <motion.div
       variants={cardEnterVariant}
@@ -238,15 +241,11 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         transition: "width 0.4s cubic-bezier(0.25,0.46,0.45,0.94), height 0.4s cubic-bezier(0.25,0.46,0.45,0.94)",
       }}
     >
-      {/* Background fill */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `linear-gradient(180deg, transparent ${artEnd}, #1b2a55 ${artEnd}), linear-gradient(115deg, rgba(${rgb},0.78) 46%, rgba(${rgb},0.56) 46%), #14204a`,
-          transition: "background 0.4s ease",
-        }}
-      />
+      {/* Artwork: the wall of the desk scene, lit in the project's colour by its sign */}
+      <div style={{ position: "absolute", inset: 0, background: "#1b2a55" }} />
+      <div className="card-art" style={{ height: artEnd, "--sign": project.color } as React.CSSProperties}>
+        <span className="card-sign">{scaleIcon(PROJECT_ICONS[project.slug] ?? null, iconSize)}</span>
+      </div>
 
       {/* Border */}
       <div
@@ -308,38 +307,22 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         </div>
       )}
 
-      {/* Card content */}
+      {/* Name plate: everything below the artwork */}
       <div
         style={{
-          position: "relative",
+          position: "absolute",
+          inset: 0,
+          top: artEnd,
           zIndex: 2,
-          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          padding: showExpanded
-            ? compact ? "14px 16px 18px" : "28px 20px 20px"
-            : compact ? "18px 14px 14px" : "28px 16px 20px",
+          justifyContent: showExpanded || isMobile ? "flex-start" : "center",
+          padding: showExpanded || isMobile ? (compact ? "12px 16px 14px" : "18px 20px 18px") : "3px 10px 0",
           textAlign: "center",
-          transition: "padding 0.4s ease",
+          transition: "top 0.4s cubic-bezier(0.25,0.46,0.45,0.94)",
         }}
       >
-        {/* Icon */}
-        <div
-          style={{
-            color: "#ffffff",
-            transition: "color 0.35s ease, transform 0.35s ease, filter 0.35s ease",
-            marginBottom: showExpanded ? (compact ? 6 : 16) : (compact ? 10 : 24),
-            transform: showExpanded ? "scale(1.1)" : "scale(1)",
-            flex: showExpanded ? "0 0 auto" : "1 1 auto",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {scaleIcon(PROJECT_ICONS[project.slug] ?? null, iconSize)}
-        </div>
-
         {/* Project name */}
         <h2
           style={{
@@ -349,10 +332,10 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             fontSize: showExpanded
               ? compact ? 24 : 30
               : isMobile ? 26 : compact ? 21 : 23,
-            letterSpacing: "0.03em",
+            letterSpacing: "0.02em",
             color: "#ffffff",
             margin: 0,
-            lineHeight: 1.2,
+            lineHeight: 1.1,
             transition: "font-size 0.35s ease, color 0.35s ease",
           }}
         >
@@ -415,8 +398,8 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             flexWrap: "wrap",
             gap: compact ? 4 : 6,
             justifyContent: "center",
-            marginTop: "auto",
-            paddingTop: compact ? 6 : 12,
+            marginTop: showExpanded || isMobile ? "auto" : 0,
+            paddingTop: showExpanded || isMobile ? (compact ? 6 : 12) : 0,
             opacity: showExpanded || isMobile ? 1 : 0,
             transition: "opacity 0.2s ease 0.35s",
           }}
@@ -458,14 +441,14 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
                 fontWeight: 600,
                 fontSize: compact ? 13 : 14,
                 letterSpacing: "0.03em",
-                color: project.color,
+                color: linkColor,
               }}
             >
               VIEW
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path
                   d="M3 7h8M8 4l3 3-3 3"
-                  stroke={project.color}
+                  stroke="currentColor"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -484,8 +467,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
               fontWeight: 600,
               fontSize: 13,
               letterSpacing: "0.03em",
-              color: project.color,
-              opacity: 0.7,
+              color: linkColor,
             }}
           >
             TAP TO VIEW

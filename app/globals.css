@@ -203,27 +203,25 @@ a:focus:not(:focus-visible) {
 
 /* ── 3D background ─────────────────────────────────────────── */
 
-.scene-layer,
 .scene-still,
 .scene-live,
 .scene-shade-menu,
-.scene-shade-page {
+.scene-shade-page,
+.scene-shade-about {
   position: absolute;
   inset: 0;
 }
 
-.scene-layer {
+.scene-still {
+  background: #071026 url("/desk/still-wide.webp") center / cover no-repeat;
   transition: filter 600ms ease;
 }
 
-.scene-layer.is-blurred {
+/* Only the still needs this: the live scene blurs itself */
+.scene-still.is-blurred {
   /* Overscan hides the soft edge that a blur leaves around the viewport */
   inset: -16px;
   filter: blur(7px);
-}
-
-.scene-still {
-  background: #071026 url("/setup-wide.webp") center / cover no-repeat;
 }
 
 .scene-live {
@@ -237,14 +235,24 @@ a:focus:not(:focus-visible) {
   transition: opacity 600ms ease;
 }
 
-.scene-shade-page {
+.scene-shade-page,
+.scene-shade-about {
   background: linear-gradient(180deg, rgba(16, 28, 62, 0.62) 0%, rgba(12, 21, 48, 0.8) 100%);
   transition: opacity 600ms ease;
 }
 
+/* Text on the left, the figures in full view on the right */
+@media (min-width: 1161px) and (min-aspect-ratio: 19/20) {
+  .scene-shade-about {
+    background:
+      linear-gradient(90deg, rgba(12, 22, 52, 0.84) 0, rgba(12, 22, 52, 0.78) 640px, rgba(12, 22, 52, 0) 1120px),
+      linear-gradient(0deg, rgba(8, 16, 42, 0.7) 0%, rgba(8, 16, 42, 0) 24%);
+  }
+}
+
 @media (max-aspect-ratio: 19/20) {
   .scene-still {
-    background-image: url("/setup-tall.webp");
+    background-image: url("/desk/still-tall.webp");
   }
 
   .scene-shade-menu {
@@ -404,8 +412,9 @@ a:focus:not(:focus-visible) {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  width: min(300px, 28vw);
-  height: min(420px, 56vh);
+  --tile-width: clamp(min(300px, 28vw), 21vw, 400px);
+  width: var(--tile-width);
+  height: min(calc(var(--tile-width) * 1.4), 56vh);
   padding: 0;
   border: 2px solid transparent;
   border-radius: 4px;
@@ -423,26 +432,36 @@ a:focus:not(:focus-visible) {
 }
 
 .tile-art {
+  position: relative;
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--tile) 78%, #14204a) 0 46%,
-    color-mix(in srgb, var(--tile) 58%, #14204a) 46% 100%
-  );
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tile) 40%, #14204a);
 }
 
-.tile-art svg {
-  width: 132px;
-  height: 132px;
+.tile-art img {
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.tile:hover .tile-art img,
+.tile:focus-visible .tile-art img {
+  transform: scale(1.06);
+}
+
+/* A line in the category colour between artwork and name */
+.tile-art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--tile);
 }
 
 .tile-plate {
   display: flex;
   flex-direction: column;
-  min-height: 154px;
+  min-height: 160px;
   padding: 16px 20px 18px;
   transition: background 120ms ease, color 120ms ease;
 }
@@ -486,12 +505,13 @@ a:focus:not(:focus-visible) {
   }
 
   .tile-art {
-    flex: 0 0 104px;
+    flex: 0 0 124px;
   }
 
-  .tile-art svg {
-    width: 64px;
-    height: 64px;
+  .tile-art::after {
+    inset: 0 0 0 auto;
+    width: 3px;
+    height: auto;
   }
 
   .tile-plate {
@@ -508,4 +528,33 @@ a:focus:not(:focus-visible) {
   .tile-count {
     margin-top: 6px;
   }
+}
+
+/* ── Project cards: a neon sign on the wall of the desk scene ── */
+
+.card-art {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(180deg, rgba(20, 32, 74, 0.1) 40%, rgba(20, 32, 74, 0.5) 100%),
+    url("/desk/glow.webp") center / cover,
+    color-mix(in srgb, var(--sign) 88%, #ffffff);
+  background-blend-mode: normal, multiply;
+  border-bottom: 3px solid var(--sign);
+  transition: height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.card-sign {
+  display: flex;
+  color: color-mix(in srgb, var(--sign) 12%, #ffffff);
+  filter:
+    drop-shadow(0 0 2px color-mix(in srgb, var(--sign) 70%, #ffffff))
+    drop-shadow(0 0 9px var(--sign));
+}
+
+/* Long pages fade out at the bottom edge while there is more to scroll to */
+.page-scroll {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
 }
