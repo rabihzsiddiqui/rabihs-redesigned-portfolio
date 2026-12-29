@@ -11,9 +11,9 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   email: "rabihzsiddiqui@gmail.com",
-  title: "Aspiring UX Researcher / Developer",
+  title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",
-  bio: "Cognitive Science graduate from UC San Diego with hands-on experience in product testing and participation in user research through Meta and Google.",
+  bio: "Project Coordinator at Astreya, on assignment at Meta, and front-end developer. Cognitive Science graduate from UC San Diego with product testing and user research experience at Google and Meta.",
   status: "Open to opportunities",
   github: "https://github.com/rabihzsiddiqui",
   linkedin: "https://www.linkedin.com/in/rabihsiddiqui/",
@@ -26,10 +26,10 @@ export const identity = {
 export const about = {
   background: [
     "I'm a UC San Diego graduate with a degree in Cognitive Science, interested in the space where design, psychology, and engineering meet. I enjoy building clean, thoughtful interfaces and understanding how people actually use the things we create.",
-    "Right now, I'm coding regularly and working through professional certificates in Google UX Design, Meta Front-End Development, and IBM Mobile App Development. My goal is to keep strengthening both how I think about products and how I build them.",
+    "I work as a Project Coordinator with Astreya, on assignment at Meta, and I build on my own time. I've shipped 12 projects independently. I plan each build as a list of prompts, keep the rules and handoff notes written down, and test every build by hand.",
   ],
   currently:
-    "Coding regularly and working through professional certificates in Google UX Design, Meta Front-End Development, and IBM Mobile App Development.",
+    "Project Coordinator I at Astreya, on assignment at Meta, coordinating requests for network infrastructure at third-party data centers. Also building Nyra, an AI fairy companion device, and a browser tactics game.",
 };
 
 // ── Experience ─────────────────────────────────────────────
@@ -45,31 +45,40 @@ export interface Experience {
 
 export const experiences: Experience[] = [
   {
+    role: "Project Coordinator I",
+    company: "Astreya",
+    type: "On assignment at Meta",
+    period: "Oct 2026 - Present",
+    description:
+      "Coordinate physical access, on-site technician, shipping, and hardware-replacement requests for network infrastructure at third-party data centers across North America and international regions. Completed 300 tickets before finishing training, triaging against response-time targets and working with engineering teams and vendors to resolve blockers. Created tools and automations to ease the coordinator workload. Built an interactive onboarding guide, a web app with step-by-step walkthroughs, to help new coordinators learn the request process. Recognized by a manager.",
+    tags: ["Project Coordination", "Data Centers", "Triage", "Vendor Management"],
+  },
+  {
     role: "Trusted Tester",
     company: "Google",
     type: "Voluntary",
     period: "Sept 2021 - Present",
     description:
-      "Participate in early-stage testing of Google's experimental apps, features, and hardware products. Deliver structured reports covering usability, functionality, and accessibility, helping teams prioritize fixes and improvements before public release.",
-    tags: ["Product Testing", "QA", "Accessibility", "Usability"],
+      "Test pre-release Google hardware and software before public launch. Completed 70+ feedback surveys and joined two product review calls with UX researchers.",
+    tags: ["Product Testing", "Hardware", "Software", "Usability"],
   },
   {
     role: "User Research Participant",
     company: "Google",
-    type: "Voluntary",
+    type: "Paid research",
     period: "Nov 2023 - Present",
     description:
-      "Engage in moderated and unmoderated research sessions, including interviews, diary studies, and prototype evaluations, to inform product design decisions across Google's product suite. Provide detailed qualitative feedback on user flows and pain points.",
-    tags: ["UX Research", "User Interviews", "Prototype Testing"],
+      "Brought in for paid research sessions on upcoming Google products. Evaluate prototypes and share usability feedback with UX teams.",
+    tags: ["UX Research", "Prototype Testing", "Usability"],
   },
   {
     role: "User Research Participant",
-    company: "Meta",
-    type: "Voluntary",
+    company: "Meta Reality Labs",
+    type: "Paid research",
     period: "Mar 2025 - Present",
     description:
-      "Participate in research studies evaluating Meta's emerging social platforms and technologies. Deliver actionable feedback on interaction design, feature discoverability, and end-to-end user experience across web and mobile surfaces.",
-    tags: ["UX Research", "Social Platforms", "Interaction Design"],
+      "Paid research studies on upcoming Meta Quest features. Invited to Meta's AR/VR User Research Community based on feedback.",
+    tags: ["UX Research", "AR/VR", "Meta Quest"],
   },
   {
     role: "VR Prototype QA",
@@ -77,8 +86,8 @@ export const experiences: Experience[] = [
     type: "Freelance",
     period: "Dec 2020 - Aug 2024",
     description:
-      "Performed quality assurance testing on VR accessories and prototype hardware designed for Meta Quest headsets. Logged hardware defects, identified usability regressions, and reported compatibility issues, contributing to faster iteration cycles and higher product quality.",
-    tags: ["VR/XR", "Hardware QA", "Bug Reporting", "Meta Quest"],
+      "Tested 15 VR accessory prototypes over nearly four years with R&D and product teams, across several development cycles.",
+    tags: ["VR/XR", "Hardware QA", "Prototype Testing"],
   },
 ];
 
@@ -88,10 +97,10 @@ export const education = {
   school: "University of California, San Diego",
   degree: "B.S. Cognitive Science",
   year: "Class of 2024",
-  location: "La Jolla, CA",
+  location: "San Diego, CA",
   status: "Graduated",
   description:
-    "Cognitive Science at UC San Diego bridges psychology, neuroscience, linguistics, philosophy, and computer science to understand the nature of mind and intelligence. Coursework provided a strong foundation in human-centered design, research methodology, and the cognitive underpinnings of user behavior.",
+    "Coursework: Data Science in Practice, Computational Thinking, Statistical Analysis, Research Methods, Cognitive Consequences of Technology.",
 };
 
 // ── Toolkit ────────────────────────────────────────────────
@@ -110,18 +119,50 @@ export const toolkit: ToolCategory[] = [
       { name: "Python", level: "Proficient" },
       { name: "Java", level: "Proficient" },
       { name: "HTML/CSS", level: "Daily driver" },
+      { name: "GLSL", level: "Shaders" },
       { name: "R", level: "Familiar" },
     ],
   },
   {
-    name: "FRAMEWORKS & TOOLS",
+    name: "FRAMEWORKS & LIBRARIES",
     tools: [
+      { name: "React", level: "Primary" },
       { name: "Next.js", level: "Primary" },
       { name: "Tailwind CSS", level: "Daily driver" },
-      { name: "Vitest", level: "Testing" },
-      { name: "Vite", level: "Build tool" },
+      { name: "Three.js", level: "3D graphics" },
+      { name: "Dexie.js", level: "Local storage" },
+      { name: "pandas", level: "Data analysis" },
+    ],
+  },
+  {
+    name: "DEVELOPER TOOLS",
+    tools: [
       { name: "Git", level: "Daily" },
+      { name: "VS Code", level: "Editor" },
+      { name: "Vite", level: "Build tool" },
+      { name: "Vitest", level: "Testing" },
+      { name: "Vercel", level: "Hosting" },
       { name: "Figma", level: "Design" },
+      { name: "ESP-IDF", level: "Firmware" },
+    ],
+  },
+  {
+    name: "AI TOOLS",
+    tools: [
+      { name: "Claude Code", level: "Coding agent" },
+      { name: "OpenAI Codex", level: "Coding agent" },
+      { name: "Stitch", level: "UI design" },
+      { name: "Antigravity", level: "Coding agent" },
+    ],
+  },
+  {
+    name: "FOCUS AREAS",
+    tools: [
+      { name: "Front-End Development", level: "" },
+      { name: "AI-Assisted Development", level: "" },
+      { name: "Prompt Engineering", level: "" },
+      { name: "WCAG Accessibility", level: "" },
+      { name: "Progressive Web Apps", level: "" },
     ],
   },
   {
@@ -144,7 +185,7 @@ export const toolkit: ToolCategory[] = [
 //
 // All projects follow Rabih's naming convention: a capital R embedded
 // in the project name (audoRa, compResso, scReen, etc.), except for
-// "nyra", "V.I.S.A", and the restaurant analysis project.
+// "Nyra", "V.I.S.A", and the restaurant analysis project.
 
 export interface Project {
   slug: string;
@@ -270,11 +311,11 @@ export const projects: Project[] = [
     name: "nuRa",
     nameUpper: "NURA",
     category: "SYMPTOM TRACKER",
-    shortDescription: "A gentle, three-tap symptom tracker that runs locally with no account or cloud required.",
+    shortDescription: "A three-tap symptom tracker that works offline and keeps everything on the device.",
     description:
-      "A gentle symptom tracker PWA built for when your body is trying to tell you something. Three taps to log a symptom with severity and notes. Day and month views to spot patterns. Local-first with IndexedDB, no account, no cloud, no third parties. Built as a prototype with potential to become a full MVP.",
+      "Local-first symptom tracker. Logs a symptom, severity, and a note in three taps, laid out by day and month. Installable, works offline, and stores everything in IndexedDB on the device. No account, no backend. Severity reads through shape and luminance instead of red and green, keeping it usable with color vision deficiency.",
     year: "2026",
-    tags: ["Next.js 16", "React 19", "TypeScript", "Dexie.js", "PWA"],
+    tags: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Dexie.js", "IndexedDB"],
     color: "#fb7185",
     iconDescription:
       "A heart-shaped clock. The outer shape is a classic heart outline (two rounded bumps at the top meeting in a small dip, curving down to a point at the bottom), drawn with stroke='currentColor', strokeWidth='1.5', fill='none', and strokeLinejoin='round'. The heart should be roughly 32px tall, centered within the 48x48 viewBox. Inside the heart, place two clock hands meeting at the visual center of the heart shape (slightly above the geometric center to account for the heart's pointed bottom). The hour hand is shorter (~5px long) pointing roughly to the 10 o'clock position, and the minute hand is longer (~8px long) pointing roughly to the 2 o'clock position. Both hands use stroke='currentColor', strokeWidth='1.5', strokeLinecap='round'. At the meeting point of the hands, place a small filled dot (~1.5px radius) using fill='currentColor' to anchor the clock mechanism. Do not add hour markers, numbers, or a separate inner circle for the clock face. The heart shape itself serves as the clock face. Keep the whole composition simple, gentle, and balanced.",
@@ -301,14 +342,14 @@ export const projects: Project[] = [
   },
   {
     slug: "nyra",
-    name: "nyra",
+    name: "Nyra",
     nameUpper: "NYRA",
-    category: "AI PROTOTYPE",
-    shortDescription: "A prototype AI companion interface built around four interaction states and WebGL visuals.",
+    category: "AI COMPANION DEVICE",
+    shortDescription: "An AI fairy companion device with a Pepper's Ghost hologram, in development.",
     description:
-      "A prototype interface for a personal AI companion and assistant. Built around four states: idle, listening, thinking, and speaking, with a minimal frosted-glass UI and WebGL-based visual effects through GLSL shaders. This is the starting point for a larger long-term assistant project.",
-    year: "2025",
-    tags: ["JavaScript", "Vite", "GLSL", "WebGL", "HTML/CSS"],
+      "AI fairy companion device, in development. The fairy is built in Three.js and GLSL with four animation states, reflected above the device as a Pepper's Ghost hologram. A WebSocket server in the firmware broadcasts state to the visual, with socket work kept off the audio task. The device screen shows dialogue only, which freed 7.6 MB of flash. The live link is the early interface prototype.",
+    year: "2026",
+    tags: ["Three.js", "GLSL", "WebSockets", "ESP32-S3", "ESP-IDF", "Vite"],
     color: "#818cf8",
     iconDescription:
       "Abstract orb or sphere with radiating lines, representing an AI entity. Concentric circles with small dots at cardinal points.",
@@ -323,7 +364,7 @@ export const projects: Project[] = [
     category: "TURN-BASED STRATEGY",
     shortDescription: "A Fire Emblem-style tactical RPG with grid combat, a weapon triangle, and stat growth.",
     description:
-      "A browser-based tactical RPG built in the spirit of Fire Emblem, complete with the classic sword, axe, and lance weapon triangle. Command a roster of named units, Kaelen the Lord, Bram the Knight, Doran the Fighter, and more, across the Ashfen Pass map using pathfinding-based movement ranges and hit and critical damage calculations. Enemy turns run on a lightweight AI, and units grow stats on level up just like the games it draws from. Rendered with Three.js and built as its own installable PWA.",
+      "A browser-based tactical RPG built in the spirit of Fire Emblem, complete with the classic sword, axe, and lance weapon triangle. Command a roster of named units, Kaelen the Lord, Bram the Knight, Doran the Fighter, and more, across the Ashfen Pass map using pathfinding-based movement ranges and hit and critical damage calculations. Enemy turns run on a lightweight AI, and units grow stats on level up just like the games it draws from. Low-poly units are downsampled and upscaled with a palette shader for a 3DS look. Rendered with Three.js, built as its own installable PWA, and still in development.",
     year: "2026",
     tags: ["React", "Three.js", "Vite", "Tailwind CSS", "PWA"],
     color: "#b91c1c",
@@ -412,22 +453,7 @@ export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "researc
   visa:                       "research",
 };
 
-// ── Certificates (in progress) ─────────────────────────────
+// ── Certificates ───────────────────────────────────────────
+// The About page hides this section while the list is empty.
 
-export const certificates = [
-  {
-    name: "Google UX Design",
-    provider: "Google",
-    status: "In progress",
-  },
-  {
-    name: "Meta Front-End Development",
-    provider: "Meta",
-    status: "In progress",
-  },
-  {
-    name: "IBM Mobile App Development",
-    provider: "IBM",
-    status: "In progress",
-  },
-];
+export const certificates: { name: string; provider: string; status: string }[] = [];
