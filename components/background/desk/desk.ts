@@ -50,6 +50,8 @@ interface Layer {
 /** Back to front. `push` moves a group away along the view, so whatever stands on it stays whole. */
 const GROUPS: Record<LayerName, { order: number; push: number }> = {
   room: { order: 10, push: 1.012 },
+  side: { order: 12, push: 1.006 }, // More floor on the right, for very wide windows
+  chair: { order: 14, push: 1 }, // With the floor it stands on
   gear: { order: 20, push: 1 },
   pc: { order: 30, push: 1.006 },
   edge: { order: 34, push: 1 },
@@ -60,9 +62,9 @@ const GROUPS: Record<LayerName, { order: number; push: number }> = {
 // Each display sits on top of the group it belongs to
 const SCREENS: { name: ScreenName; layer: LayerName; gain: number }[] = [
   { name: "main", layer: "gear", gain: 1 },
-  { name: "code", layer: "gear", gain: 0.8 },
-  { name: "phone", layer: "back", gain: 0.95 },
-  { name: "design", layer: "front", gain: 0.9 },
+  { name: "code", layer: "gear", gain: 1.12 },
+  { name: "phone", layer: "back", gain: 1.05 },
+  { name: "design", layer: "front", gain: 1.05 },
 ];
 
 async function loadBitmap(url: string) {
@@ -127,7 +129,12 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
     scene.add(mesh);
   };
 
-  // Wall
+  // Wall. Past the ends of its pictures, on very wide screens, they carry on mirrored
+  const wallTexture = (bitmap: ImageBitmap) => {
+    const map = texture(bitmap);
+    map.wrapS = THREE.MirroredRepeatWrapping;
+    return map;
+  };
   const [x0, x1, y0, y1] = DESK.wall.area;
   const wall = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(140, 90)),
@@ -138,8 +145,8 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
         depthTest: false,
         depthWrite: false,
         uniforms: {
-          uBase: { value: texture(base as ImageBitmap) },
-          uThrow: { value: texture(light as ImageBitmap) },
+          uBase: { value: wallTexture(base as ImageBitmap) },
+          uThrow: { value: wallTexture(light as ImageBitmap) },
           uWall: { value: new THREE.Vector4(x0, y0, x1 - x0, y1 - y0) },
           uRange: { value: new THREE.Vector2(...DESK.wall.range) },
           uLamp: { value: new THREE.Vector3(...DESK.wall.lamp) },

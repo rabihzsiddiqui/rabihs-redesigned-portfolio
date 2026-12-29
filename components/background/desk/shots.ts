@@ -49,25 +49,25 @@ function beside(pathname: string, height: number) {
   return null;
 }
 
-/** Landscape: the menu sits on the left, so the desk moves right. */
+/** Landscape: the menu sits on the left, so the desk moves right. The chair stands between the two. */
 const WIDE = {
-  home: { position: EYE, target: [0.5, 3.85, -3], fov: 38.5, shift: [0.155, 0.05] },
-  homeProjects: { position: [-2.3, 4.72, 18.3], target: [0.55, 3.95, -3], fov: 38, shift: [0.155, 0.04] },
-  homeCareer: { position: [-2.1, 4.9, 18], target: [1.3, 4.1, -3], fov: 38, shift: [0.175, 0.035] },
-  homeAbout: { position: [-2.3, 4.75, 18.2], target: [0.2, 3.9, -3], fov: 35.5, shift: [0.165, 0.04] },
+  home: { position: EYE, target: [0.5, 3.85, -3], fov: 42.4, shift: [0.188, 0.086] },
+  homeProjects: { position: [-2.3, 4.72, 18.3], target: [0.55, 3.95, -3], fov: 41.8, shift: [0.178, 0.076] },
+  homeCareer: { position: [-2.1, 4.9, 18], target: [1.3, 4.1, -3], fov: 41.6, shift: [0.2, 0.07] },
+  homeAbout: { position: [-2.3, 4.75, 18.2], target: [0.2, 3.9, -3], fov: 39, shift: [0.18, 0.075] },
   projects: { position: EYE, target: [0.5, 10.7, -3], fov: 40, shift: [0, 0] },
-  career: { position: EYE, target: [6.4, 4.6, -3], fov: 22.5, shift: [0.3, 0] },
+  career: { position: EYE, target: [6.7, 4.6, -3], fov: 22.5, shift: [0.3, 0] },
   about: { position: EYE, target: [-0.35, 3.7, -3], fov: 24, shift: [0.3, 0] },
 } satisfies Record<string, Framing>;
 
 /** Portrait: the menu sits at the bottom, so the desk moves up. */
 const TALL = {
-  home: { position: EYE, target: [3, 4.4, -3], fov: 56, shift: [0, 0.14] },
-  homeProjects: { position: EYE, target: [2, 4.4, -3], fov: 52, shift: [0, 0.14] },
-  homeCareer: { position: EYE, target: [4, 4.6, -3], fov: 52, shift: [0, 0.14] },
-  homeAbout: { position: EYE, target: [1.4, 4.4, -3], fov: 48, shift: [0, 0.14] },
+  home: { position: EYE, target: [3.5, 4.4, -3], fov: 56, shift: [0, 0.14] },
+  homeProjects: { position: EYE, target: [2.4, 4.4, -3], fov: 52, shift: [0, 0.14] },
+  homeCareer: { position: EYE, target: [4.4, 4.6, -3], fov: 52, shift: [0, 0.14] },
+  homeAbout: { position: EYE, target: [1.6, 4.4, -3], fov: 48, shift: [0, 0.14] },
   projects: { position: EYE, target: [2, 10, -3], fov: 44, shift: [0, 0] },
-  career: { position: EYE, target: [6.2, 4.9, -3], fov: 33, shift: [0, 0.16] },
+  career: { position: EYE, target: [6.5, 4.9, -3], fov: 33, shift: [0, 0.16] },
   about: { position: EYE, target: [0.4, 4.2, -3], fov: 33, shift: [0, 0.12] },
 } satisfies Record<string, Framing>;
 
@@ -89,7 +89,7 @@ export function pickShot(pathname: string, focus: SceneFocus, width: number, hei
   const framing = pick(tall ? TALL : WIDE, pathname, focus);
   // Zoom out when the window is narrower than the shot was framed for, and
   // zoom in on portrait tablets, which have room for a larger desk.
-  const wider = tall ? Math.min(1.1, Math.max(0.78, 0.46 / aspect)) : Math.max(1, 1.6 / aspect);
+  const wider = tall ? Math.min(1.1, Math.max(0.78, 0.46 / aspect)) : Math.max(1, (pathname === "/" ? 1.72 : 1.6) / aspect);
   const fov = 2 * DEGREES * Math.atan(Math.tan(framing.fov / 2 / DEGREES) * wider);
   const shot: Shot = pathname === "/"
     ? { ...framing, fov, blur: 0, clear: 2, monitor: focus ?? "clock" }

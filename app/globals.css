@@ -239,8 +239,8 @@ a:focus:not(:focus-visible) {
 
 .scene-shade-menu {
   background:
-    linear-gradient(90deg, rgba(8, 16, 42, 0.82) 0%, rgba(8, 16, 42, 0.5) 28%, rgba(8, 16, 42, 0) 52%),
-    linear-gradient(0deg, rgba(8, 16, 42, 0.6) 0%, rgba(8, 16, 42, 0) 22%);
+    linear-gradient(90deg, rgba(4, 8, 24, 0.62) 0%, rgba(4, 8, 24, 0.3) 24%, rgba(4, 8, 24, 0) 40%),
+    linear-gradient(0deg, rgba(4, 8, 24, 0.55) 0%, rgba(4, 8, 24, 0) 20%);
 }
 
 .scene-shade-page {
@@ -310,7 +310,7 @@ a:focus:not(:focus-visible) {
   }
 
   .scene-shade-menu {
-    background: linear-gradient(0deg, rgba(8, 16, 42, 0.92) 22%, rgba(8, 16, 42, 0.55) 48%, rgba(8, 16, 42, 0) 66%);
+    background: linear-gradient(0deg, rgba(4, 8, 24, 0.94) 20%, rgba(4, 8, 24, 0.66) 36%, rgba(4, 8, 24, 0) 56%);
   }
 }
 

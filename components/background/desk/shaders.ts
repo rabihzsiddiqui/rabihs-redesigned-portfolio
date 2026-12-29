@@ -258,7 +258,7 @@ export const finishFragment = /* glsl */ `
     vec2 d = vUv - vec2(0.5, 0.52);
     c *= 1.0 - dot(d, d) * 0.42;
     // Shadows settle on the navy of the interface instead of plain black
-    c = mix(vec3(0.021, 0.040, 0.098), vec3(1.0), c);
+    c = mix(vec3(0.008, 0.017, 0.045), vec3(1.0), c);
     c += (hash(gl_FragCoord.xy + uSeed) - 0.5) * 0.014;
     gl_FragColor = vec4(c, 1.0);
   }

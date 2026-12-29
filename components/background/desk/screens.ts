@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { siteStory } from "@/lib/about";
 import { education, identity, projects } from "@/lib/data";
-import { paintCode, paintDesign, paintMain, paintTemps, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
+import { paintCode, paintDesign, paintMain, paintMenuBar, paintTemps, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
 import type { Shot } from "./shots";
 
 export type ScreenName = "main" | "code" | "design" | "phone";
@@ -61,7 +61,6 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
   const design = make("design");
   const phone = make("phone");
   paintCode(code.ctx, code.w, code.h, fonts);
-  paintDesign(design.ctx, design.w, design.h, fonts, wallpaper);
 
   const content = {
     projects: projects.map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
@@ -101,6 +100,7 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
   minute = thisMinute();
   drawMain();
   drawPhone();
+  paintDesign(design.ctx, design.w, design.h, fonts, wallpaper, clock().time);
 
   return {
     textures: { main: main.texture, code: code.texture, design: design.texture, phone: phone.texture },
@@ -124,6 +124,8 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
       if (now !== minute) {
         minute = now;
         drawPhone();
+        paintMenuBar(design.ctx, design.w, fonts, clock().time);
+        design.texture.needsUpdate = true;
         stale = true;
       }
 

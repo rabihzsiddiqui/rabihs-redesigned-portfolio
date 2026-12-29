@@ -468,14 +468,60 @@ export function paintCode(ctx: Ctx, W: number, H: number, fonts: Fonts) {
 
 // ── Laptop: design tool ───────────────────────────────────────────────────────
 
-export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpaper: Wallpaper) {
+/** Height of the laptop's menu bar on a display 1512 wide */
+const MENU_BAR = 38;
+
+/** Top of a MacBook display: the menu bar, with the camera notch in the middle of it. */
+export function paintMenuBar(ctx: Ctx, W: number, fonts: Fonts, time: string) {
   const u = W / 1512;
+  ctx.fillStyle = "#4b61a6";
+  ctx.fillRect(0, 0, W, MENU_BAR * u);
+  const line = 25 * u;
+  label(ctx, "Design", 26 * u, line, `700 ${17 * u}px ${fonts.body}`, "#ffffff");
+  ["File", "Edit", "View", "Object", "Text", "Arrange"].reduce((x, name) => {
+    label(ctx, name, x, line, `500 ${17 * u}px ${fonts.body}`, "#ffffff");
+    return x + ctx.measureText(name).width + 24 * u;
+  }, 112 * u);
+  label(ctx, time, W - 26 * u, line, `500 ${17 * u}px ${fonts.body}`, "#ffffff", "right");
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.6 * u;
+  ctx.beginPath();
+  ctx.roundRect(1392 * u, 12 * u, 26 * u, 14 * u, 4 * u);
+  ctx.stroke();
+  box(ctx, 1395 * u, 15 * u, 17 * u, 8 * u, 2 * u, "#ffffff");
+  // Notch: 3.6 by 0.65 cm on a display 29 cm wide
+  const left = W / 2 - 94 * u;
+  const right = W / 2 + 94 * u;
+  ctx.fillStyle = "#000000";
+  ctx.beginPath();
+  ctx.moveTo(left - 7 * u, 0);
+  ctx.quadraticCurveTo(left, 0, left, 7 * u);
+  ctx.lineTo(left, 22 * u);
+  ctx.quadraticCurveTo(left, 34 * u, left + 12 * u, 34 * u);
+  ctx.lineTo(right - 12 * u, 34 * u);
+  ctx.quadraticCurveTo(right, 34 * u, right, 22 * u);
+  ctx.lineTo(right, 7 * u);
+  ctx.quadraticCurveTo(right, 0, right + 7 * u, 0);
+  ctx.closePath();
+  ctx.fill();
+}
+
+export function paintDesign(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpaper: Wallpaper, time: string) {
+  const u = W / 1512;
+  ctx.save();
+  ctx.translate(0, MENU_BAR * u);
+  paintEditor(ctx, W, H - MENU_BAR * u, u, fonts, wallpaper);
+  ctx.restore();
+  paintMenuBar(ctx, W, fonts, time);
+}
+
+function paintEditor(ctx: Ctx, W: number, H: number, u: number, fonts: Fonts, wallpaper: Wallpaper) {
   const small = `500 ${15 * u}px ${fonts.body}`;
   ctx.fillStyle = "#1a2140";
   ctx.fillRect(0, 0, W, H);
   // Dotted canvas
   ctx.fillStyle = "#2b3560";
-  for (let y = 70; y < 981; y += 26) for (let x = 262; x < 1250; x += 26) ctx.fillRect(x * u, y * u, 2 * u, 2 * u);
+  for (let y = 70; y < 943; y += 26) for (let x = 262; x < 1250; x += 26) ctx.fillRect(x * u, y * u, 2 * u, 2 * u);
   // Bars and panels
   ctx.fillStyle = "#232c54";
   ctx.fillRect(0, 0, W, 52 * u);
