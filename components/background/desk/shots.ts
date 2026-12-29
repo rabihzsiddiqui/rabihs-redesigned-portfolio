@@ -49,7 +49,7 @@ function beside(pathname: string, height: number) {
   return null;
 }
 
-/** Landscape: the menu sits on the left, so the desk moves right. The chair stands between the two. */
+/** Landscape: the menu sits on the left, so the desk moves right. The chair, pulled up to the desk, is behind the menu. */
 const WIDE = {
   home: { position: EYE, target: [0.5, 3.85, -3], fov: 42.4, shift: [0.188, 0.086] },
   homeProjects: { position: [-2.3, 4.72, 18.3], target: [0.55, 3.95, -3], fov: 41.8, shift: [0.178, 0.076] },

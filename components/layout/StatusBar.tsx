@@ -5,6 +5,7 @@
 // Hidden on mobile (<768px) via the .status-bar CSS class in globals.css.
 
 import { useEffect, useState } from "react";
+import { identity } from "@/lib/data";
 
 export default function StatusBar() {
   const [time, setTime] = useState<string>("");
@@ -45,7 +46,7 @@ export default function StatusBar() {
             letterSpacing: "0.03em",
           }}
         >
-          PORTFOLIO v4.0
+          PORTFOLIO v{identity.version}
         </span>
         <div
           aria-hidden="true"

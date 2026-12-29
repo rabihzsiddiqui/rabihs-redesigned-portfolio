@@ -8,7 +8,7 @@
 
 import * as THREE from "three";
 import { siteStory } from "@/lib/about";
-import { education, identity, projects } from "@/lib/data";
+import { experiences, identity, projects } from "@/lib/data";
 import { paintCode, paintDesign, paintMain, paintMenuBar, paintTemps, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
 import type { Shot } from "./shots";
 
@@ -65,8 +65,8 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, anisotropy: nu
   const content = {
     projects: projects.map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
     name: identity.name,
-    degree: education.degree,
-    school: education.school,
+    job: experiences[0].role,
+    company: `${experiences[0].company}, ${experiences[0].type}`,
     quote: siteStory.quote,
   };
   let view: MainView = "projects";

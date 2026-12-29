@@ -51,13 +51,13 @@ interface Layer {
 const GROUPS: Record<LayerName, { order: number; push: number }> = {
   room: { order: 10, push: 1.012 },
   side: { order: 12, push: 1.006 }, // More floor on the right, for very wide windows
-  chair: { order: 14, push: 1 }, // With the floor it stands on
   gear: { order: 20, push: 1 },
   pc: { order: 30, push: 1.006 },
   edge: { order: 34, push: 1 },
   back: { order: 40, push: 1 },
   epyon: { order: 50, push: 1 },
   front: { order: 60, push: 1 },
+  chair: { order: 70, push: 1 }, // Nearest to the viewer, with the floor on its left
 };
 // Each display sits on top of the group it belongs to
 const SCREENS: { name: ScreenName; layer: LayerName; gain: number }[] = [

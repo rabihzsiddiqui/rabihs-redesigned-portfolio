@@ -59,8 +59,8 @@ export interface Wallpaper {
 export interface MainContent {
   projects: { name: string; category: string; color: string }[];
   name: string;
-  degree: string;
-  school: string;
+  job: string;
+  company: string;
   quote: readonly [string, string];
 }
 
@@ -198,8 +198,8 @@ function paintCareer(ctx: Ctx, W: number, H: number, fonts: Fonts, content: Main
   ctx.fillStyle = ORANGE;
   slab(ctx, 140 * u - slide, 732 * u, 240 * u, 17 * u, 5 * u);
   ctx.fill();
-  label(ctx, content.degree.toUpperCase(), 140 * u + slide, 846 * u, `600 ${72 * u}px ${fonts.display}`, "#dbe8ff");
-  label(ctx, content.school.toUpperCase(), 140 * u + slide, 918 * u, `600 ${48 * u}px ${fonts.display}`, "#a9c3f2");
+  label(ctx, content.job.toUpperCase(), 140 * u + slide, 846 * u, `600 ${72 * u}px ${fonts.display}`, "#dbe8ff");
+  label(ctx, content.company.toUpperCase(), 140 * u + slide, 918 * u, `600 ${48 * u}px ${fonts.display}`, "#a9c3f2");
 }
 
 function paintQuote(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
