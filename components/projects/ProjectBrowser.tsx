@@ -18,7 +18,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { projects } from "@/lib/data";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
-import CategoryCard, { CATEGORY_DEFS, categoryCardVariant, type CategoryId } from "./CategoryCard";
+import CategoryCard, { CATEGORY_DEFS, type CategoryId } from "./CategoryCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
 import BackButton from "@/components/layout/BackButton";
 import PageTitle from "@/components/ui/PageTitle";
