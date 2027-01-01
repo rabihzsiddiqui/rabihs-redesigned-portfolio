@@ -11,7 +11,7 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   // 5.0 is the 3D desk redesign. The decimal goes up with every round of smaller changes.
-  version: "5.3",
+  version: "5.4",
   email: "rabihzsiddiqui@gmail.com",
   title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",
@@ -224,10 +224,17 @@ export interface Project {
   year: string;
   tags: string[];
   color: string;        // accent color for card hover/glow
-  iconDescription: string;
+  iconDescription?: string; // flagships show key art instead of an icon
   liveUrl: string | null;
   sourceUrl: string | null;
   slidesUrl: string | null;
+  flagship?: Flagship;  // set for the games that lead /projects and the menu's news card
+}
+
+export interface Flagship {
+  art: string | null;   // key art, 16:9. Without it the card shows a gradient with the title.
+  loop?: string;        // short silent clip that plays while the card is highlighted
+  videos?: { src: string; poster: string; label: string }[]; // shown on the project's page
 }
 
 export const projects: Project[] = [
@@ -386,20 +393,26 @@ export const projects: Project[] = [
   },
   {
     slug: "tactical-rpg",
-    name: "tactical-RPG",
+    name: "Tactical RPG",
     nameUpper: "TACTICAL RPG",
     category: "TURN-BASED STRATEGY",
-    shortDescription: "A Fire Emblem-style tactical RPG with grid combat, a weapon triangle, and stat growth.",
+    shortDescription: "Grid tactics in the Fire Emblem tradition, remade as a dark fantasy night in the style of 1990s animation.",
     description:
-      "A browser-based tactical RPG built in the spirit of Fire Emblem, complete with the classic sword, axe, and lance weapon triangle. Command a roster of named units, Kaelen the Lord, Bram the Knight, Doran the Fighter, and more, across the Ashfen Pass map using pathfinding-based movement ranges and hit and critical damage calculations. Enemy turns run on a lightweight AI, and units grow stats on level up just like the games it draws from. Low-poly units are downsampled and upscaled with a palette shader for a 3DS look. Rendered with Three.js, built as its own installable PWA, and still in development.",
+      "A turn-based grid tactics game in the Fire Emblem tradition. Two companies of soldiers take turns moving across the Ashfen Pass and fighting. Every attack is previewed before it is committed, terrain changes the odds, sword beats axe beats lance, and a fallen unit stays dead for the rest of the battle. The first version was built out of boxes. The remake keeps its rules, its map, and its twelve fighters, and everything you see is drawn anew as a dark fantasy night in the manner of 1990s animation.",
     year: "2026",
     tags: ["React", "Three.js", "Vite", "Tailwind CSS", "PWA"],
     color: "#b91c1c",
-    iconDescription:
-      "Three small filled circles arranged in an equilateral triangle, representing the sword, axe, and lance weapon triangle, connected by three gently curved lines that each bow toward the center to suggest a rotating, cyclic advantage loop. Monoline, stroke='currentColor', strokeWidth='1.5', strokeLinecap='round', nodes filled with currentColor.",
     liveUrl: "https://tactical-rpg-rust.vercel.app/",
     sourceUrl: "https://github.com/rabihzsiddiqui/tactical-RPG",
     slidesUrl: null,
+    flagship: {
+      art: "/flagship/tactical-rpg.webp",
+      loop: "/flagship/tactical-rpg-loop.mp4",
+      videos: [
+        { src: "/flagship/tactical-rpg-battle.mp4", poster: "/flagship/tactical-rpg-battle.webp", label: "one battle, original and remake" },
+        { src: "/flagship/tactical-rpg-cast.mp4", poster: "/flagship/tactical-rpg.webp", label: "all twelve fighters, original and remake" },
+      ],
+    },
   },
   {
     slug: "kira",
@@ -459,10 +472,50 @@ export const projects: Project[] = [
     slidesUrl:
       "https://docs.google.com/presentation/d/1_LtnJbvFi7YNItDpYPvUZvkwUi15jeFHNBYP9KKGZSw/edit?usp=sharing",
   },
+  {
+    slug: "fowler-momentum",
+    name: "Fowler Momentum",
+    nameUpper: "FOWLER MOMENTUM",
+    category: "THIRD-PERSON PARKOUR",
+    shortDescription: "Third-person parkour with Kestrel: wall runs, vaults, and a cape that opens into wings.",
+    description:
+      "Third-person parkour with Kestrel, in the same universe as Peak Fowler. She sprints, vaults, climbs, slides, and runs along walls, and on her second jump her cape opens into wings. She also fights with knives, a sword, bare hands, and three spells, and her strikes change with the way she moves. There are two maps to race through: a grassy mountain top near sunset and a citadel in the moonlight. It plays with mouse and keyboard, a controller, or touch.",
+    year: "2026",
+    tags: ["Three.js", "TypeScript", "WebGL", "Vite"],
+    color: "#5b7cff",
+    liveUrl: "https://fowler-momentum.vercel.app",
+    sourceUrl: "https://github.com/rabihzsiddiqui/fowler-momentum",
+    slidesUrl: null,
+    flagship: { art: "/flagship/fowler-momentum.webp" },
+  },
+  {
+    slug: "peak-fowler",
+    name: "Peak Fowler",
+    nameUpper: "PEAK FOWLER",
+    category: "FIRST-PERSON ARENA",
+    shortDescription: "A first-person arena game where you cast spells by hand and turn into an animal.",
+    description:
+      "A first-person arena game for the browser, set in a dark fantasy world and inspired by Metroid Prime Hunters. You cast spells with your bare hand, each with its own gesture, and turn into an animal to move in ways a hunter can't. Play as Kestrel, who becomes a bird, or Tusk, who becomes a boar. You fight bots for now, with online play to come later. It plays with mouse and keyboard, a controller, or touch.",
+    year: "2026",
+    tags: ["Three.js", "TypeScript", "WebGL", "Vite"],
+    color: "#8b6cf6",
+    liveUrl: "https://peak-fowler.vercel.app",
+    sourceUrl: "https://github.com/rabihzsiddiqui/peak-fowler",
+    slidesUrl: null,
+    flagship: { art: "/flagship/peak-fowler.webp" },
+  },
 ];
+
+// ── Flagships ──────────────────────────────────────────────
+// The games that stand above the categories, in the order they are shown.
+
+export const flagships = ["fowler-momentum", "peak-fowler", "tactical-rpg"].map(
+  (slug) => projects.find((p) => p.slug === slug)!
+);
 
 // ── Slug → browser category mapping ────────────────────────
 // Used by the project detail page to back-link to the correct Level 2 grid.
+// Flagships are not in here, they go back to Level 1.
 
 export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "research"> = {
   audora:                     "tools",
@@ -474,7 +527,6 @@ export const SLUG_TO_CATEGORY: Record<string, "tools" | "experiments" | "researc
   nura:                       "experiments",
   spectra:                    "experiments",
   nyra:                       "experiments",
-  "tactical-rpg":             "experiments",
   kira:                       "experiments",
   "restaurant-rating-analysis": "research",
   visa:                       "research",

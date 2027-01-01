@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { projects, SLUG_TO_CATEGORY } from "@/lib/data";
 import BackButton from "@/components/layout/BackButton";
 import ActionLink from "@/components/projects/ActionLink";
+import FlagshipArt from "@/components/projects/FlagshipArt";
 import SceneTone from "@/components/background/SceneTone";
 
 // ── Static generation ─────────────────────────────────────────
@@ -184,6 +185,22 @@ export default async function ProjectDetailPage({
             </div>
           )}
 
+          {/* Flagships: videos, or the key art where there are none */}
+          {project.flagship && (
+            <div className="flagship-media">
+              {project.flagship.videos?.map((video) => (
+                <figure key={video.src}>
+                  <video src={video.src} poster={video.poster} controls playsInline preload="none" aria-label={video.label} />
+                  <figcaption>{video.label}</figcaption>
+                </figure>
+              )) ?? (
+                <div className="flagship-still">
+                  <FlagshipArt project={project} sizes="(max-width: 900px) 100vw, 860px" />
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Description panel */}
           <div
             style={{
@@ -245,7 +262,7 @@ export default async function ProjectDetailPage({
       {/* Back button */}
       <div className="flex justify-end" style={{ paddingTop: 12 }}>
         <BackButton
-          href={`/projects?category=${SLUG_TO_CATEGORY[project.slug] ?? ""}`}
+          href={project.flagship ? "/projects" : `/projects?category=${SLUG_TO_CATEGORY[project.slug] ?? ""}`}
           escKey
         />
       </div>

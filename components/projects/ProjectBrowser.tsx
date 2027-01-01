@@ -3,7 +3,8 @@
 // components/projects/ProjectBrowser.tsx
 // Two-level Overwatch-style project browser.
 //
-// Level 1 (default): 3 large category cards — TOOLS / EXPERIMENTS / RESEARCH.
+// Level 1 (default): the flagship games as wide cards with key art, and below them
+// 3 category cards: TOOLS / EXPERIMENTS / RESEARCH.
 // Level 2 (after click): project cards for the selected category.
 //
 // Transitions: AnimatePresence mode="wait" — Level 1 fades+scales out,
@@ -13,16 +14,17 @@
 // and the LED strip around that monitor lights the wall with it.
 //
 // ESC from Level 2 → Level 1. ESC from Level 1 → router.push("/").
-// Mobile: Level 1 is a stacked vertical list; Level 2 is a horizontal scroll.
+// Below 960px: Level 1 is a stacked list that scrolls down; Level 2 is a horizontal scroll.
 
 import { useState, useEffect, useCallback, type UIEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { projects } from "@/lib/data";
+import { flagships, projects } from "@/lib/data";
 import { setSceneTone } from "@/lib/sceneFocus";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 import { useSceneTone } from "@/components/background/SceneTone";
 import CategoryCard, { CATEGORY_DEFS, type CategoryId } from "./CategoryCard";
+import FlagshipCard from "./FlagshipCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
 import BackButton from "@/components/layout/BackButton";
 import PageTitle from "@/components/ui/PageTitle";
@@ -30,16 +32,16 @@ import PageTitle from "@/components/ui/PageTitle";
 // ── Project slug groups ────────────────────────────────────────────────────────
 
 const TOOLS_SLUGS       = ["audora", "compresso", "screen", "dark", "pomodoro", "scribe"];
-const EXPERIMENTS_SLUGS = ["nura", "tactical-rpg", "kira", "spectra", "nyra"];
+const EXPERIMENTS_SLUGS = ["nura", "kira", "spectra", "nyra"];
 const RESEARCH_SLUGS    = ["restaurant-rating-analysis", "visa"];
 
 const BADGES: Record<string, string> = {};
 
-const HIGHLIGHT_SLUGS = new Set(["nura", "tactical-rpg", "kira"]);
+const HIGHLIGHT_SLUGS = new Set(["nura", "kira"]);
 
 // ── Animation variants ─────────────────────────────────────────────────────────
 
-// Wrapper for Level 1 (category grid)
+// Wrapper for Level 1 (flagships and categories)
 const level1Variants: Variants = {
   initial: { opacity: 0 },
   animate: {
@@ -108,22 +110,15 @@ function CategoryGrid({
       initial="initial"
       animate="animate"
       exit="exit"
-      style={{ width: "100%", display: "flex", justifyContent: "center" }}
+      className="project-menu page-scroll"
     >
-      <motion.div
-        variants={categoryRowVariants}
-        custom={arriving}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        style={{
-          display: "flex",
-          flexDirection: isMobile ? "column" : "row",
-          gap: isMobile ? 10 : 16,
-          width: isMobile ? "100%" : "auto",
-          alignItems: isMobile ? "stretch" : "center",
-        }}
-      >
+      <motion.div className="project-row" variants={categoryRowVariants} custom={arriving}>
+        {flagships.map((project) => (
+          <FlagshipCard key={project.slug} project={project} arriving={arriving} />
+        ))}
+      </motion.div>
+
+      <motion.div className="project-row" variants={categoryRowVariants} custom={arriving}>
         {CATEGORY_DEFS.map((cat) => (
           <CategoryCard
             key={cat.id}
@@ -441,7 +436,7 @@ export default function ProjectBrowser() {
       >
         <AnimatePresence mode="wait">
           {!selected ? (
-            <CategoryGrid key="categories" onSelect={setSelected} isMobile={isMobile} arriving={arriving} />
+            <CategoryGrid key="categories" onSelect={setSelected} isMobile={scrollCards} arriving={arriving} />
           ) : (
             <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={scrollCards} />
           )}

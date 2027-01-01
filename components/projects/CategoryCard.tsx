@@ -3,8 +3,8 @@
 // components/projects/CategoryCard.tsx
 // Level-1 category selection card for the /projects two-level browser.
 //
-// Wide: a tall tile with artwork from the desk scene and a name plate below.
-// Mobile: the same tile laid on its side. Styles are in globals.css (.tile).
+// A tile with artwork from the desk scene on the left and its name beside it.
+// Three in a row below the flagship games, stacked when narrow. Styles are in globals.css (.tile).
 
 import Image, { type StaticImageData } from "next/image";
 import { motion, type Variants } from "framer-motion";
@@ -27,7 +27,7 @@ export interface CategoryDef {
 
 export const CATEGORY_DEFS: CategoryDef[] = [
   { id: "tools",       name: "TOOLS",       subtitle: "Simple, browser-based utilities",    count: 6, color: "#4fa8ff" },
-  { id: "experiments", name: "EXPERIMENTS", subtitle: "Prototypes in active development",    count: 5, color: "#a78bfa", badge: "NEW" },
+  { id: "experiments", name: "EXPERIMENTS", subtitle: "Prototypes in active development",    count: 4, color: "#a78bfa", badge: "NEW" },
   { id: "research",    name: "RESEARCH",    subtitle: "Academic and conceptual design work", count: 2, color: "#fbbf24" },
 ];
 
@@ -77,7 +77,7 @@ export default function CategoryCard({ category, onClick, isMobile = false, arri
       style={{ "--tile": category.color } as React.CSSProperties}
     >
       <span className="tile-art">
-        <Image src={ART[category.id]} alt="" fill placeholder="blur" sizes="(max-width: 767px) 124px, 400px" />
+        <Image src={ART[category.id]} alt="" fill placeholder="blur" sizes="(max-width: 959px) 124px, 260px" />
       </span>
       <span className="tile-plate">
         <span className="tile-name">{category.name}</span>

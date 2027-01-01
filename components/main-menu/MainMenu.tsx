@@ -1,13 +1,14 @@
 "use client";
 
 // components/main-menu/MainMenu.tsx
-// The main menu: PROJECTS, CAREER, ABOUT and the outside links.
+// The main menu: PROJECTS, CAREER, ABOUT, the outside links and the flagship news card.
 //
 // It sits in the layout instead of in the page, so that it can slide out of the way
 // while the camera moves on and the next page slides in.
 
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import FlagshipNews from "./FlagshipNews";
 import MainNav from "./MainNav";
 import SecondaryNav from "./SecondaryNav";
 
@@ -29,6 +30,7 @@ export default function MainMenu() {
             <MainNav />
             <SecondaryNav />
           </div>
+          <FlagshipNews />
         </motion.div>
       )}
     </AnimatePresence>

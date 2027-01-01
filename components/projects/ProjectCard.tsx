@@ -140,16 +140,6 @@ export const PROJECT_ICONS: Record<string, React.ReactNode> = {
       <path d="M20 10v4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   ),
-  "tactical-rpg": (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 12Q28.2 23.6 36.1 33" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M36.1 33Q24 30.9 11.9 33" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M11.9 33Q19.8 23.6 24 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="24" cy="12" r="2.5" fill="currentColor" />
-      <circle cx="36.1" cy="33" r="2.5" fill="currentColor" />
-      <circle cx="11.9" cy="33" r="2.5" fill="currentColor" />
-    </svg>
-  ),
   kira: (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <path d="M39 7Q31 19 18 29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -187,7 +177,7 @@ interface ProjectCardProps {
   hoverHeight?: number;
   /** Optional badge label shown top-right (e.g. "WIP", "PROTOTYPE"). */
   badge?: string;
-  /** When true, renders a prominent amber "NEW" pill at top-left. */
+  /** When true, renders a cyan "NEW" pill at top-right. */
   highlight?: boolean;
   /** Desktop rest width in px. Default: 150. */
   restWidth?: number;
@@ -285,7 +275,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
         </div>
       )}
 
-      {/* NEW highlight — amber pill, top-right */}
+      {/* NEW highlight: cyan pill, top-right. Gold is for flagships only. */}
       {highlight && (
         <div
           aria-hidden="true"
@@ -299,7 +289,7 @@ export default function ProjectCard({ project, cardHeight = 190, hoverHeight, ba
             fontSize: 12,
             letterSpacing: "0.03em",
             color: "var(--text-on-accent)",
-            background: "#ffffff",
+            background: "var(--new)",
             borderRadius: 4,
             padding: "3px 8px",
           }}
