@@ -939,10 +939,37 @@ a:focus:not(:focus-visible) {
 }
 
 /* On the game's own page */
+.project-body {
+  max-width: 860px;
+  padding-bottom: 40px;
+}
+
 .flagship-media {
   display: grid;
   gap: 20px;
-  margin-bottom: 24px;
+  align-content: start;
+  margin-top: 24px;
+}
+
+/* Text on the left, media on the right. The media is sized by the height of the window,
+   so that two videos fit under each other without scrolling. */
+@media (min-width: 900px) {
+  .project-split {
+    --media: max(320px, (100dvh - 330px) * 16 / 9);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(50%, var(--media));
+    gap: 32px;
+    max-width: 1480px;
+    padding-bottom: 8px;
+  }
+
+  .project-split:has([data-pair]) {
+    --media: max(320px, (100dvh - 364px) * 8 / 9);
+  }
+
+  .project-split .flagship-media {
+    margin-top: 0;
+  }
 }
 
 .flagship-media figure {

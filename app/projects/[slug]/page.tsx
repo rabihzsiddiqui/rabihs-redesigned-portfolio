@@ -84,110 +84,168 @@ export default async function ProjectDetailPage({
         className="page-scroll flex-1"
         style={{ overflowY: "auto", minHeight: 0 }}
       >
-        <div style={{ maxWidth: 860, paddingBottom: 40 }}>
-          {/* Metadata bar */}
-          <div
-            className="flex flex-wrap items-center"
-            style={{ gap: 16, marginBottom: 28 }}
-          >
-            {/* Year */}
-            <div className="flex items-center" style={{ gap: 6 }}>
-              <span
-                style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 13,
-                  color: "var(--text-dim)",
-                  letterSpacing: "0.03em",
-                }}
-              >
-                YEAR
-              </span>
-              <span
-                style={{
-                  fontFamily: "var(--font-rajdhani)",
-                  fontWeight: 600,
-                  fontSize: 16,
-                  color: "var(--text-body)",
-                  letterSpacing: "0.04em",
-                }}
-              >
-                {project.year}
-              </span>
-            </div>
-
+        <div className={project.flagship ? "project-body project-split" : "project-body"}>
+          <div>
+            {/* Metadata bar */}
             <div
-              aria-hidden="true"
-              style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
-            />
-
-            {/* Category */}
-            <div className="flex items-center" style={{ gap: 6 }}>
-              <span
-                style={{
-                  fontFamily: "var(--font-dm-sans)",
-                  fontSize: 13,
-                  color: "var(--text-dim)",
-                  letterSpacing: "0.03em",
-                }}
-              >
-                TYPE
-              </span>
-              <span
-                style={{
-                  fontFamily: "var(--font-rajdhani)",
-                  fontWeight: 600,
-                  fontSize: 16,
-                  color: "var(--text-body)",
-                  letterSpacing: "0.04em",
-                }}
-              >
-                {project.category}
-              </span>
-            </div>
-
-            <div
-              aria-hidden="true"
-              style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
-            />
-
-            {/* Tags */}
-            <div className="flex flex-wrap" style={{ gap: 6 }}>
-              {project.tags.map((tag) => (
+              className="flex flex-wrap items-center"
+              style={{ gap: 16, marginBottom: 28 }}
+            >
+              {/* Year */}
+              <div className="flex items-center" style={{ gap: 6 }}>
                 <span
-                  key={tag}
                   style={{
                     fontFamily: "var(--font-dm-sans)",
                     fontSize: 13,
                     color: "var(--text-dim)",
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: 4,
-                    padding: "3px 10px",
                     letterSpacing: "0.03em",
                   }}
                 >
-                  {tag}
+                  YEAR
                 </span>
-              ))}
+                <span
+                  style={{
+                    fontFamily: "var(--font-rajdhani)",
+                    fontWeight: 600,
+                    fontSize: 16,
+                    color: "var(--text-body)",
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {project.year}
+                </span>
+              </div>
+
+              <div
+                aria-hidden="true"
+                style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
+              />
+
+              {/* Category */}
+              <div className="flex items-center" style={{ gap: 6 }}>
+                <span
+                  style={{
+                    fontFamily: "var(--font-dm-sans)",
+                    fontSize: 13,
+                    color: "var(--text-dim)",
+                    letterSpacing: "0.03em",
+                  }}
+                >
+                  TYPE
+                </span>
+                <span
+                  style={{
+                    fontFamily: "var(--font-rajdhani)",
+                    fontWeight: 600,
+                    fontSize: 16,
+                    color: "var(--text-body)",
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {project.category}
+                </span>
+              </div>
+
+              <div
+                aria-hidden="true"
+                style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
+              />
+
+              {/* Tags */}
+              <div className="flex flex-wrap" style={{ gap: 6 }}>
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    style={{
+                      fontFamily: "var(--font-dm-sans)",
+                      fontSize: 13,
+                      color: "var(--text-dim)",
+                      background: "rgba(255,255,255,0.04)",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                      borderRadius: 4,
+                      padding: "3px 10px",
+                      letterSpacing: "0.03em",
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            {actionLinks.length > 0 && (
+              <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 32, paddingLeft: 6 }}>
+                {actionLinks.map((link) => (
+                  <ActionLink
+                    key={link.label}
+                    href={link.href}
+                    label={link.label}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Description panel */}
+            <div
+              style={{
+                background: "var(--bg-panel)",
+                border: "1px solid rgba(255,255,255,0.06)",
+                borderRadius: 4,
+                padding: "22px 26px",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-dm-sans)",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  letterSpacing: "0.03em",
+                  color: "var(--text-dim)",
+                  marginBottom: 14,
+                }}
+              >
+                ABOUT THIS PROJECT
+              </div>
+              <p
+                style={{
+                  fontFamily: "var(--font-dm-sans)",
+                  fontSize: 16,
+                  color: "var(--text-body)",
+                  lineHeight: 1.75,
+                  margin: 0,
+                }}
+              >
+                {project.description}
+              </p>
+            </div>
+
+            {/* Placeholder for Phase 5 case study content */}
+            <div
+              style={{
+                marginTop: 24,
+                padding: "18px 24px",
+                border: "1px dashed rgba(255,255,255,0.05)",
+                borderRadius: 4,
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: "var(--font-dm-sans)",
+                  fontSize: 15,
+                  color: "var(--text-dim)",
+                  margin: 0,
+                  letterSpacing: "0.04em",
+                }}
+              >
+                Case study content coming in a future update.
+              </p>
             </div>
           </div>
 
-          {/* Action buttons */}
-          {actionLinks.length > 0 && (
-            <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 32, paddingLeft: 6 }}>
-              {actionLinks.map((link) => (
-                <ActionLink
-                  key={link.label}
-                  href={link.href}
-                  label={link.label}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Flagships: videos, or the key art where there are none */}
+          {/* Flagships, beside the text: videos, or the key art where there are none */}
           {project.flagship && (
-            <div className="flagship-media">
+            <div className="flagship-media" data-pair={(project.flagship.videos?.length ?? 0) > 1 || undefined}>
               {project.flagship.videos?.map((video) => (
                 <figure key={video.src}>
                   <video src={video.src} poster={video.poster} controls playsInline preload="none" aria-label={video.label} />
@@ -195,67 +253,11 @@ export default async function ProjectDetailPage({
                 </figure>
               )) ?? (
                 <div className="flagship-still">
-                  <FlagshipArt project={project} sizes="(max-width: 900px) 100vw, 860px" />
+                  <FlagshipArt project={project} sizes="(max-width: 900px) 100vw, 50vw" />
                 </div>
               )}
             </div>
           )}
-
-          {/* Description panel */}
-          <div
-            style={{
-              background: "var(--bg-panel)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 4,
-              padding: "22px 26px",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 13,
-                fontWeight: 500,
-                letterSpacing: "0.03em",
-                color: "var(--text-dim)",
-                marginBottom: 14,
-              }}
-            >
-              ABOUT THIS PROJECT
-            </div>
-            <p
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 16,
-                color: "var(--text-body)",
-                lineHeight: 1.75,
-                margin: 0,
-              }}
-            >
-              {project.description}
-            </p>
-          </div>
-
-          {/* Placeholder for Phase 5 case study content */}
-          <div
-            style={{
-              marginTop: 24,
-              padding: "18px 24px",
-              border: "1px dashed rgba(255,255,255,0.05)",
-              borderRadius: 4,
-            }}
-          >
-            <p
-              style={{
-                fontFamily: "var(--font-dm-sans)",
-                fontSize: 15,
-                color: "var(--text-dim)",
-                margin: 0,
-                letterSpacing: "0.04em",
-              }}
-            >
-              Case study content coming in a future update.
-            </p>
-          </div>
         </div>
       </div>
 
