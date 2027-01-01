@@ -44,7 +44,7 @@ export default function AboutStory() {
           </motion.h2>
           <motion.p variants={slideInItem}>
             {before}
-            <Link href="/projects?category=experiments">{games}</Link>
+            <Link href="/projects">{games}</Link>
             {after}
           </motion.p>
           <motion.p variants={slideInItem}>{siteStory.point}</motion.p>

@@ -11,7 +11,7 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   // 5.0 is the 3D desk redesign. The decimal goes up with every round of smaller changes.
-  version: "5.4",
+  version: "5.5",
   email: "rabihzsiddiqui@gmail.com",
   title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",
@@ -28,9 +28,9 @@ export const identity = {
 export const about = {
   background: [
     "I'm a UC San Diego graduate with a degree in Cognitive Science, interested in the space where design, psychology, and engineering meet. I enjoy building clean, thoughtful interfaces and understanding how people actually use the things we create.",
-    "I also build on my own time. I've shipped 12 projects independently. I plan each build as a list of prompts, keep the rules and handoff notes written down, and test every build by hand.",
+    "I also build on my own time. I've shipped 14 projects independently. I plan each build as a list of prompts, keep the rules and handoff notes written down, and test every build by hand.",
   ],
-  building: "Nyra, an AI fairy companion device, and a browser tactics game.",
+  building: "Nyra, an AI fairy companion device, and three browser games: Fowler Momentum, Peak Fowler, and Tactical RPG.",
 };
 
 // ── Experience ─────────────────────────────────────────────

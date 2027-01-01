@@ -10,7 +10,7 @@
 
 import * as THREE from "three";
 import { siteStory } from "@/lib/about";
-import { experiences, identity, projects } from "@/lib/data";
+import { experiences, flagships, identity, projects } from "@/lib/data";
 import { paintCode, paintDesign, paintMain, paintMenuBar, paintTemps, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
 import type { Shot } from "./shots";
 import { GLANCE, type Strip } from "./strip";
@@ -94,7 +94,8 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, strip: Strip, 
   const smallWallpaper = shrink(wallpaper, GLANCE.width, GLANCE.height);
 
   const content = {
-    projects: projects.map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
+    // The games lead here too. The monitor has room for twelve.
+    projects: [...flagships, ...projects.filter((project) => !project.flagship)].map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
     name: identity.name,
     job: experiences[0].role,
     company: `${experiences[0].company}, ${experiences[0].type}`,

@@ -9,13 +9,13 @@ import ProjectBrowser from "@/components/projects/ProjectBrowser";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "A selection of tools, prototypes, and experiments.",
+  description: "A selection of games, tools, prototypes, and experiments.",
   alternates: {
     canonical: "https://rabih.app/projects",
   },
   openGraph: {
     title: "Projects | Rabih Siddiqui",
-    description: "A selection of tools, prototypes, and experiments.",
+    description: "A selection of games, tools, prototypes, and experiments.",
     url: "https://rabih.app/projects",
   },
 };
