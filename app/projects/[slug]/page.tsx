@@ -56,18 +56,14 @@ export default async function ProjectDetailPage({
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <div
-      className="flex flex-col h-full"
-      style={{ padding: "clamp(16px, 3vw, 28px) clamp(20px, 4vw, 48px) 20px" }}
-    >
+    <div className="project-detail">
       <SceneTone color={project.color} />
       {/* Project name as page title */}
-      <div style={{ marginBottom: 20 }}>
+      <div className="project-title">
         <h1
           style={{
             fontFamily: "var(--font-rajdhani)",
             fontWeight: 700,
-            fontSize: "clamp(30px, 5vw, 48px)",
             fontStyle: "italic",
             color: "var(--text-primary)",
             letterSpacing: "0.02em",
@@ -80,79 +76,76 @@ export default async function ProjectDetailPage({
       </div>
 
       {/* Scrollable content area */}
-      <div
-        className="page-scroll flex-1"
-        style={{ overflowY: "auto", minHeight: 0 }}
-      >
+      <div className="page-scroll project-scroll">
         <div className={project.flagship ? "project-body project-split" : "project-body"}>
-          <div>
+          <div className="project-text">
             {/* Metadata bar */}
-            <div
-              className="flex flex-wrap items-center"
-              style={{ gap: 16, marginBottom: 28 }}
-            >
-              {/* Year */}
-              <div className="flex items-center" style={{ gap: 6 }}>
-                <span
-                  style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 13,
-                    color: "var(--text-dim)",
-                    letterSpacing: "0.03em",
-                  }}
-                >
-                  YEAR
-                </span>
-                <span
-                  style={{
-                    fontFamily: "var(--font-rajdhani)",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    color: "var(--text-body)",
-                    letterSpacing: "0.04em",
-                  }}
-                >
-                  {project.year}
-                </span>
+            <div className="project-meta">
+              <div className="project-facts">
+                {/* Year */}
+                <div className="flex items-center" style={{ gap: 6 }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-dm-sans)",
+                      fontSize: 13,
+                      color: "var(--text-dim)",
+                      letterSpacing: "0.03em",
+                    }}
+                  >
+                    YEAR
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-rajdhani)",
+                      fontWeight: 600,
+                      fontSize: 16,
+                      color: "var(--text-body)",
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    {project.year}
+                  </span>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
+                />
+
+                {/* Category */}
+                <div className="flex items-center" style={{ gap: 6 }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-dm-sans)",
+                      fontSize: 13,
+                      color: "var(--text-dim)",
+                      letterSpacing: "0.03em",
+                    }}
+                  >
+                    TYPE
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-rajdhani)",
+                      fontWeight: 600,
+                      fontSize: 16,
+                      color: "var(--text-body)",
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    {project.category}
+                  </span>
+                </div>
               </div>
 
               <div
-                aria-hidden="true"
-                style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
-              />
-
-              {/* Category */}
-              <div className="flex items-center" style={{ gap: 6 }}>
-                <span
-                  style={{
-                    fontFamily: "var(--font-dm-sans)",
-                    fontSize: 13,
-                    color: "var(--text-dim)",
-                    letterSpacing: "0.03em",
-                  }}
-                >
-                  TYPE
-                </span>
-                <span
-                  style={{
-                    fontFamily: "var(--font-rajdhani)",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    color: "var(--text-body)",
-                    letterSpacing: "0.04em",
-                  }}
-                >
-                  {project.category}
-                </span>
-              </div>
-
-              <div
+                className="project-divider"
                 aria-hidden="true"
                 style={{ width: 1, height: 14, background: "rgba(255,255,255,0.06)" }}
               />
 
               {/* Tags */}
-              <div className="flex flex-wrap" style={{ gap: 6 }}>
+              <div className="project-tags">
                 {project.tags.map((tag) => (
                   <span
                     key={tag}
@@ -175,7 +168,7 @@ export default async function ProjectDetailPage({
 
             {/* Action buttons */}
             {actionLinks.length > 0 && (
-              <div className="flex flex-wrap" style={{ gap: 14, marginBottom: 32, paddingLeft: 6 }}>
+              <div className="project-actions">
                 {actionLinks.map((link) => (
                   <ActionLink
                     key={link.label}
@@ -187,14 +180,7 @@ export default async function ProjectDetailPage({
             )}
 
             {/* Description panel */}
-            <div
-              style={{
-                background: "var(--bg-panel)",
-                border: "1px solid rgba(255,255,255,0.06)",
-                borderRadius: 4,
-                padding: "22px 26px",
-              }}
-            >
+            <div className="project-about">
               <div
                 style={{
                   fontFamily: "var(--font-dm-sans)",
@@ -210,9 +196,9 @@ export default async function ProjectDetailPage({
               <p
                 style={{
                   fontFamily: "var(--font-dm-sans)",
-                  fontSize: 16,
+                  fontSize: "inherit",
                   color: "var(--text-body)",
-                  lineHeight: 1.75,
+                  lineHeight: "inherit",
                   margin: 0,
                 }}
               >
@@ -221,14 +207,7 @@ export default async function ProjectDetailPage({
             </div>
 
             {/* Placeholder for Phase 5 case study content */}
-            <div
-              style={{
-                marginTop: 24,
-                padding: "18px 24px",
-                border: "1px dashed rgba(255,255,255,0.05)",
-                borderRadius: 4,
-              }}
-            >
+            <div className="project-later">
               <p
                 style={{
                   fontFamily: "var(--font-dm-sans)",
@@ -262,7 +241,7 @@ export default async function ProjectDetailPage({
       </div>
 
       {/* Back button */}
-      <div className="flex justify-end" style={{ paddingTop: 12 }}>
+      <div className="project-leave">
         <BackButton
           href={project.flagship ? "/projects" : `/projects?category=${SLUG_TO_CATEGORY[project.slug] ?? ""}`}
           escKey
