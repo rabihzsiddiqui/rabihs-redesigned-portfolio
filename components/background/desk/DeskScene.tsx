@@ -18,6 +18,10 @@ import { createFinish } from "./finish";
 import { pickShot, type Shot } from "./shots";
 
 const SUBPAGE_FRAME_MS = 1000 / 30;
+/** Displays faster than 100 Hz skip every other frame while the camera rests. The drift is far too slow to tell. */
+const REST_FRAME_MS = 9.5;
+/** A frame this late was held up by something else, such as a page that loads or a window in the background. */
+const STALL_MS = 250;
 /** How briskly the camera moves. At 6 it arrives after about a second. */
 const PACE = 6;
 
@@ -26,18 +30,19 @@ const parts = (s: Shot) => [...s.position, ...s.target, ...s.shift, s.fov, s.blu
 
 interface DeskSceneProps {
   pathname: string;
-  onReady: () => void;
+  /** True once the scene shows, false when the graphics card gives up on it. */
+  onLive: (live: boolean) => void;
 }
 
-export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
+export default function DeskScene({ pathname, onLive }: DeskSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef(pathname);
   const wakeRef = useRef<() => void>(() => {});
-  const readyRef = useRef(onReady);
+  const liveRef = useRef(onLive);
 
   useEffect(() => {
-    readyRef.current = onReady;
-  }, [onReady]);
+    liveRef.current = onLive;
+  }, [onLive]);
 
   useEffect(() => {
     pathRef.current = pathname;
@@ -48,12 +53,13 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     const host = hostRef.current;
     if (!host) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-    } catch {
-      return; // No WebGL: the still image underneath stays visible.
-    }
+    // Made by hand, because three.js always asks for a see-through canvas. A solid one
+    // spares the browser from blending it with what lies underneath, on every frame.
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    const context = canvas.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: "high-performance" });
+    if (!context) return; // No WebGL: the still image underneath stays visible.
+    const renderer = new THREE.WebGLRenderer({ canvas, context });
     // The pictures already hold display colours, so nothing may convert them again
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
@@ -106,7 +112,6 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.getDrawingBufferSize(buffer);
       finish.resize(buffer.x, buffer.y);
-      desk?.setHeight(buffer.y);
     }
 
     function resize() {
@@ -141,7 +146,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       // On a busy page a frame can carry a time from before the scene woke up. Going back in time
       // would make everything that eases overshoot, and the light of the strip flare up.
       const elapsed = Math.max(0, now - last);
-      if (reading && !moving && elapsed < SUBPAGE_FRAME_MS - 2) return;
+      if (!moving && elapsed < (reading ? SUBPAGE_FRAME_MS - 2 : REST_FRAME_MS)) return;
       last = now;
       const dt = Math.min(elapsed / 1000, 0.1);
       clock += dt;
@@ -164,6 +169,7 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     // Below 24 fps: lower the resolution, then settle into stills.
     // Below 42 fps on the menu: only trim the extra sharpness of dense screens.
     function watchSpeed(elapsed: number, reading: boolean) {
+      if (elapsed > STALL_MS) return;
       measured++;
       if (elapsed > (reading ? 62 : 42)) slowFrames++;
       if (!reading && elapsed > 24) softFrames++;
@@ -220,7 +226,17 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
       e.preventDefault();
       stop();
       renderer.domElement.style.display = "none";
+      liveRef.current(false);
     };
+
+    let waiting = 0;
+    function whenIdle(job: () => void) {
+      // Safari has no requestIdleCallback
+      waiting = window.requestIdleCallback ? window.requestIdleCallback(job, { timeout: 1000 }) : window.setTimeout(job, 200);
+    }
+    function prepare() {
+      if (!disposed && desk?.prepare()) whenIdle(prepare);
+    }
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -234,19 +250,23 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     createDesk(renderer, small)
       .then(async (made) => {
         if (disposed) return made.dispose();
+        // Get everything onto the graphics card in small steps, before the first frame asks for all of it
+        await Promise.all([renderer.compileAsync(made.scene, camera), finish.compile()]);
+        if (!disposed) await made.upload();
+        if (disposed) return made.dispose();
         desk = made;
         resize();
-        await renderer.compileAsync(desk.scene, camera);
-        if (disposed) return;
-        resize();
-        readyRef.current();
+        liveRef.current(true);
         wake();
+        // Highlighting a menu item should not have to wait for its picture
+        if (window.matchMedia("(hover: hover)").matches) whenIdle(prepare);
       })
       .catch(() => {}); // A file did not load: the still image stays.
 
     return () => {
       disposed = true;
       stop();
+      (window.cancelIdleCallback ?? window.clearTimeout)(waiting);
       wakeRef.current = () => {};
       unsubscribe();
       window.removeEventListener("resize", resize);

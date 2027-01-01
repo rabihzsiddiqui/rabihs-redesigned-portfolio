@@ -136,7 +136,8 @@ function dockIcon(ctx: Ctx, i: number, x: number, y: number, s: number) {
   ctx.restore();
 }
 
-function paintIdle(ctx: Ctx, W: number, H: number, fonts: Fonts, state: MainState) {
+/** Clock and dock, over nothing. */
+export function paintIdle(ctx: Ctx, W: number, H: number, fonts: Fonts, state: Pick<MainState, "time" | "date">) {
   const u = W / 2048;
   ctx.save();
   ctx.shadowColor = "rgba(40,16,60,0.35)";
@@ -224,12 +225,6 @@ function paintQuote(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainC
 /** This site, small: the menu over the wallpaper. */
 function paintSite(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
   const u = W / 2048;
-  const g = ctx.createLinearGradient(0, 0, W * 0.66, 0);
-  g.addColorStop(0, "rgba(9,17,46,0.92)");
-  g.addColorStop(1, "rgba(9,17,46,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
   // Header: name of the site, name card, contact
   label(ctx, "RABIH.APP", 104 * u, 124 * u, `700 ${58 * u}px ${fonts.display}`, "#ffffff");
   box(ctx, W - 676 * u, 56 * u, 460 * u, 96 * u, 8 * u, "rgba(7,11,28,0.94)");
@@ -263,9 +258,36 @@ function paintSite(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainCo
 
 const VIEWS = { projects: paintProjects, career: paintCareer, about: paintQuote, site: paintSite };
 
+/** What a view says, over nothing. `slide` is how far it still has to come in. */
+export function paintView(ctx: Ctx, W: number, H: number, fonts: Fonts, view: MainView, content: MainContent, slide = 0) {
+  VIEWS[view](ctx, W, H, fonts, content, slide);
+}
+
+/** How far a view slides in, in parts of the width of the screen */
+export const SLIDE = 0.045;
+
+/** The same slides for the graphics card, which moves a finished picture of the view in strips.
+    Per strip: where it ends (0 is the top, 1 the bottom), how many slides it moves at the left
+    edge, and how many more at the right edge. Keep in step with the functions above. */
+export const STRIPS: Record<MainView, readonly (readonly [number, number, number])[]> = {
+  projects: [[0.225, -1, 0], [1, 0.87, 2.55]],
+  career: [[0.428, -1, 0], [0.615, -1.4, 0], [0.67, -1, 0], [1, 1, 0]],
+  about: [[0.48, -1, 0], [1, 1, 0]],
+  site: [[0.2, 0, 0], [0.49, -1, 0], [0.62, -1.6, 0], [0.74, -2.2, 0], [1, -2.8, 0]],
+};
+
 /** What a view sits on: navy, with light coming in from the edges. The LED strip behind the
     monitor takes its colours from there, so every view lights the room in its own way. */
-function backdrop(ctx: Ctx, W: number, H: number, view: MainView, content: MainContent) {
+export function paintBackdrop(ctx: Ctx, W: number, H: number, view: MainView, content: MainContent) {
+  if (view === "site") {
+    // Only a shade on the left, the wallpaper stays in view
+    const g = ctx.createLinearGradient(0, 0, W * 0.66, 0);
+    g.addColorStop(0, "rgba(9,17,46,0.92)");
+    g.addColorStop(1, "rgba(9,17,46,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
   const base = ctx.createLinearGradient(0, 0, W, H);
   base.addColorStop(0, "rgba(22,34,78,0.96)");
   base.addColorStop(1, "rgba(34,34,86,0.92)");
@@ -301,6 +323,8 @@ function backdrop(ctx: Ctx, W: number, H: number, view: MainView, content: MainC
   }
 }
 
+/** The whole screen at once. The site stacks the same parts on the graphics card instead (screens.ts),
+    this is for the pictures that the desk is rendered with. */
 export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpaper: Wallpaper, content: MainContent, state: MainState) {
   ctx.globalAlpha = 1;
   cover(ctx, wallpaper.image, wallpaper.width, wallpaper.height, 0, 0, W, H);
@@ -320,8 +344,8 @@ export function paintMain(ctx: Ctx, W: number, H: number, fonts: Fonts, wallpape
   }
   if (eased > 0) {
     ctx.globalAlpha = eased;
-    if (state.view !== "site") backdrop(ctx, W, H, state.view, content);
-    VIEWS[state.view](ctx, W, H, fonts, content, (1 - eased) * W * 0.045);
+    paintBackdrop(ctx, W, H, state.view, content);
+    paintView(ctx, W, H, fonts, state.view, content, (1 - eased) * W * SLIDE);
   }
   ctx.globalAlpha = 1;
 }

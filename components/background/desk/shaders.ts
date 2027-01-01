@@ -6,6 +6,9 @@
 import { DESK } from "./deskData";
 import { daylightShader, LEDS } from "./strip";
 
+/** Most strips that a view on the main monitor slides in with */
+export const STRIP_COUNT = 5;
+
 const number = (value: number) => value.toFixed(6);
 const vector = (values: readonly number[]) => `vec${values.length}(${values.map(number).join(", ")})`;
 
@@ -91,7 +94,7 @@ export const plateFragment = /* glsl */ `
   }
 `;
 
-/** Displays: the live canvas over the glass that the render left dark. */
+/** Displays: a picture over the glass that the render left dark. */
 export const screenVertex = /* glsl */ `
   uniform mat4 uPlate;
   varying vec4 vPlate;
@@ -110,16 +113,62 @@ export const screenFragment = /* glsl */ `
   uniform sampler2D uGlass;
   uniform vec4 uRect;
   uniform float uGain;
-  uniform float uDaylit;
-  uniform float uTime;
   varying vec4 vPlate;
   varying vec2 vUv;
-  ${daylightShader}
+  #ifdef MAIN
+    // The main monitor is a stack: wallpaper, colour of a project, clock and dock, and a view that slides in
+    uniform float uDaylit;
+    uniform float uTime;
+    uniform vec3 uTone;
+    uniform float uToned;
+    uniform sampler2D uIdle;
+    uniform float uIdling;
+    uniform sampler2D uBack;     // what the view sits on
+    uniform sampler2D uView;
+    uniform float uShown;
+    uniform float uSlide;
+    uniform vec3 uStrips[${STRIP_COUNT}];   // see STRIPS in paintScreens.ts
+    ${daylightShader}
+
+    // Hue of the tone, light and dark of the picture: "color" of the canvas blend modes
+    vec3 colorize(vec3 picture, vec3 tone) {
+      const vec3 weight = vec3(0.3, 0.59, 0.11);
+      float l = dot(picture, weight);
+      vec3 c = tone + l - dot(tone, weight);
+      float low = min(c.r, min(c.g, c.b));
+      float high = max(c.r, max(c.g, c.b));
+      if (low < 0.0) c = l + (c - l) * l / (l - low);
+      if (high > 1.0) c = l + (c - l) * (1.0 - l) / (high - l);
+      return c;
+    }
+
+    vec3 screen() {
+      vec3 c = texture2D(uMap, vec2(vUv.x, 1.0 - vUv.y)).rgb;
+      if (uToned > 0.0) c = mix(c, colorize(c, uTone), uToned);
+      if (uIdling > 0.0) {
+        vec4 idle = texture2D(uIdle, vUv) * uIdling;
+        c = c * (1.0 - idle.a) + idle.rgb;
+      }
+      if (uShown > 0.0) {
+        vec3 strip = uStrips[${STRIP_COUNT} - 1];
+        for (int i = ${STRIP_COUNT} - 2; i >= 0; i--) if (1.0 - vUv.y < uStrips[i].x) strip = uStrips[i];
+        float from = (vUv.x - uSlide * strip.y) / (1.0 + uSlide * strip.z);
+        vec4 back = texture2D(uBack, vUv);
+        // The size of a pixel comes from the place on the screen, as it jumps between two strips
+        vec4 view = textureGrad(uView, vec2(from, vUv.y), dFdx(vUv), dFdy(vUv));
+        view += back * (1.0 - view.a);
+        c = c * (1.0 - view.a * uShown) + view.rgb * uShown;
+      }
+      if (uDaylit > 0.0) c = min(c * mix(vec3(1.0), daylight(vUv, uTime), uDaylit), 1.0);
+      return c;
+    }
+  #else
+    vec3 screen() { return texture2D(uMap, vUv).rgb; }
+  #endif
   void main() {
     vec2 uv = (vPlate.xy / vPlate.w - uRect.xy) / uRect.zw;
     vec4 glass = texture2D(uGlass, vec2(uv.x, 1.0 - uv.y));
-    vec3 picture = texture2D(uMap, vUv).rgb * uGain;
-    if (uDaylit > 0.0) picture = min(picture * mix(vec3(1.0), daylight(vUv, uTime), uDaylit), 1.0);
+    vec3 picture = screen() * uGain;
     // Fade over the last pixel, so the edge of the display stays smooth
     vec2 edge = min(vUv, 1.0 - vUv) / max(fwidth(vUv), vec2(1e-5));
     float cover = clamp(min(edge.x, edge.y), 0.0, 1.0);

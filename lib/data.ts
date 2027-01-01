@@ -11,7 +11,7 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   // 5.0 is the 3D desk redesign. The decimal goes up with every round of smaller changes.
-  version: "5.7",
+  version: "5.8",
   email: "rabihzsiddiqui@gmail.com",
   title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",

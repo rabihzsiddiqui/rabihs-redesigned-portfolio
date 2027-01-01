@@ -33,8 +33,10 @@ export interface Desk {
   scene: THREE.Scene;
   /** Moves everything that is alive. `tone` is the colour of a project, for the main monitor. */
   animate(time: number, monitor: Shot["monitor"], tone: string | null, dt: number, instant: boolean): void;
-  /** Height of the picture in pixels, for the size of the dust. */
-  setHeight(pixels: number): void;
+  /** Sends the pictures to the graphics card, with a break after each, so that the page stays responsive. */
+  upload(): Promise<void>;
+  /** Paints one of the views of the main monitor ahead of time. False when all are done. */
+  prepare(): boolean;
   dispose(): void;
 }
 
@@ -208,7 +210,8 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   });
 
   // Displays
-  const screens = createScreens(fonts, { image: wallpaper, width: wallpaper.width, height: wallpaper.height }, strip, anisotropy, small);
+  const screens = createScreens(fonts, { image: wallpaper, width: wallpaper.width, height: wallpaper.height }, strip, renderer, anisotropy, small);
+  const wallpaperMap = texture(wallpaper);
   for (const { name, layer, gain } of SCREENS) {
     const part = DESK.screens[name];
     const floats = ([start, length]: readonly [number, number]) => new Float32Array(file.slice(start, start + length));
@@ -222,14 +225,14 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
         fragmentShader: screenFragment,
         side: THREE.DoubleSide,
         ...over,
+        defines: name === "main" ? { MAIN: "" } : {},
         uniforms: {
           uPlate: plate,
-          uMap: { value: screens.textures[name] },
+          uMap: { value: name === "main" ? wallpaperMap : screens.textures[name] },
           uGlass: { value: maps[layer] },
           uRect: { value: new THREE.Vector4(...DESK.layers[layer].rect) },
           uGain: { value: gain },
-          uDaylit: name === "main" ? screens.daylit : { value: 0 },
-          uTime: time,
+          ...(name === "main" && { ...screens.main, uTime: time }),
         },
       }),
     );
@@ -266,13 +269,15 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   // It floats above the monitor, in the light of the top of the strip
   const dust = { value: new THREE.Vector3() };
   const above = strip.light.slice(DESK.strip.sides[0], DESK.strip.sides[0] + DESK.strip.sides[1]);
-  add(
-    new THREE.Points(
-      specks,
-      keep(new THREE.ShaderMaterial({ ...additive, vertexShader: dustVertex, fragmentShader: dustFragment, uniforms: { uTime: time, uScale: height, uColor: dust } })),
-    ),
-    80,
+  const points = new THREE.Points(
+    specks,
+    keep(new THREE.ShaderMaterial({ ...additive, vertexShader: dustVertex, fragmentShader: dustFragment, uniforms: { uTime: time, uScale: height, uColor: dust } })),
   );
+  // Its size is in pixels, and behind reading pages the picture has fewer of them
+  points.onBeforeRender = () => {
+    height.value = (renderer.getRenderTarget()?.height ?? 1000) * 3.3;
+  };
+  add(points, 80);
 
   return {
     scene,
@@ -284,9 +289,14 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
       above.forEach((light) => dust.value.addScaledVector(light, 1 / above.length));
       dust.value.set(Math.sqrt(dust.value.x), Math.sqrt(dust.value.y), Math.sqrt(dust.value.z));
     },
-    setHeight(pixels) {
-      height.value = pixels * 3.3;
+    async upload() {
+      const all = [...trash.filter((item): item is THREE.Texture => item instanceof THREE.Texture), ...Object.values(screens.textures), screens.main.uIdle.value];
+      for (const map of all) {
+        renderer.initTexture(map);
+        await new Promise((done) => setTimeout(done));
+      }
     },
+    prepare: screens.prepare,
     dispose() {
       screens.dispose();
       trash.forEach((item) => item.dispose());

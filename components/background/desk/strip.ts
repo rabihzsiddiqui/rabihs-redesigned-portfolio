@@ -71,8 +71,8 @@ export interface Strip {
   places: THREE.Vector3[];
   /** Per group: the light it gives off. */
   light: THREE.Vector3[];
-  /** Looks at the screen. */
-  read(picture: ImageData): void;
+  /** Looks at the screen: a picture of GLANCE size, four values per pixel. */
+  read(picture: Uint8ClampedArray): void;
   /** Follows what it saw. `daylit` is how much of the wandering light the screen shows. */
   update(time: number, daylit: number, dt: number, instant: boolean): void;
 }
@@ -86,7 +86,8 @@ export function createStrip(): Strip {
   return {
     places,
     light,
-    read({ data, width }) {
+    read(data) {
+      const { width } = GLANCE;
       AREAS.forEach(([left, top, right, bottom], i) => {
         let r = 0;
         let g = 0;

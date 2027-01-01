@@ -1,6 +1,8 @@
 // components/background/desk/finish.ts
 // Finishing passes: a glow around bright areas, a smooth blur for reading pages,
 // vignette and grain. The glow and the blur share one chain of shrinking copies.
+// That chain starts at half size, so where all of the picture is blurred, the scene is
+// drawn at half size too: a quarter of the work for the same picture.
 
 import * as THREE from "three";
 import { finishFragment, growFragment, passVertex, shrinkFragment } from "./shaders";
@@ -8,6 +10,8 @@ import { finishFragment, growFragment, passVertex, shrinkFragment } from "./shad
 const LEVELS = 5;
 
 export interface Finish {
+  /** Gets the shaders ready without holding up the page. */
+  compile(): Promise<unknown>;
   resize(width: number, height: number): void;
   /** `clear` is where, from left to right, the blur ends (2 is nowhere). */
   render(scene: THREE.Scene, camera: THREE.Camera, blur: number, clear: number, seed: number): void;
@@ -17,6 +21,8 @@ export interface Finish {
 export function createFinish(renderer: THREE.WebGLRenderer): Finish {
   const options = { depthBuffer: false, type: THREE.UnsignedByteType, generateMipmaps: false };
   const full = new THREE.WebGLRenderTarget(4, 4, { ...options, depthBuffer: true });
+  const half = new THREE.WebGLRenderTarget(4, 4, { ...options, depthBuffer: true });
+  const gl = renderer.getContext() as WebGL2RenderingContext;
   const down = Array.from({ length: LEVELS }, () => new THREE.WebGLRenderTarget(4, 4, options));
   const up = Array.from({ length: LEVELS - 1 }, () => new THREE.WebGLRenderTarget(4, 4, options));
 
@@ -39,8 +45,15 @@ export function createFinish(renderer: THREE.WebGLRenderer): Finish {
   }
 
   return {
+    async compile() {
+      for (const material of [shrink, grow, finish]) {
+        quad.material = material;
+        await renderer.compileAsync(stage, eye);
+      }
+    },
     resize(width, height) {
       full.setSize(width, height);
+      half.setSize(Math.max(2, Math.ceil(width / 2)), Math.max(2, Math.ceil(height / 2)));
       let w = width;
       let h = height;
       down.forEach((target, i) => {
@@ -51,12 +64,17 @@ export function createFinish(renderer: THREE.WebGLRenderer): Finish {
       });
     },
     render(scene, camera, blur, clear, seed) {
-      renderer.setRenderTarget(full);
+      const first = blur > 0.997 && clear > 1.05 ? half : full;
+      renderer.setRenderTarget(first);
       renderer.render(scene, camera);
-      let source = full;
+      // Nobody needs the depth after this. Saying so saves chips that draw in tiles from storing it.
+      gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
+      let source = first;
       down.forEach((target, i) => {
         shrink.uniforms.uMap.value = source.texture;
-        shrink.uniforms.uTexel.value.set(1 / source.width, 1 / source.height);
+        // The first step reaches equally far at either size
+        const from = i === 0 ? full : source;
+        shrink.uniforms.uTexel.value.set(1 / from.width, 1 / from.height);
         shrink.uniforms.uFirst.value = i === 0 ? 1 : 0;
         run(shrink, target);
         source = target;
@@ -68,7 +86,7 @@ export function createFinish(renderer: THREE.WebGLRenderer): Finish {
         run(grow, up[i]);
         source = up[i];
       }
-      finish.uniforms.uMap.value = full.texture;
+      finish.uniforms.uMap.value = first.texture;
       finish.uniforms.uSoft.value = source.texture;
       finish.uniforms.uBlur.value = blur;
       finish.uniforms.uClear.value = clear;
@@ -76,7 +94,7 @@ export function createFinish(renderer: THREE.WebGLRenderer): Finish {
       run(finish, null);
     },
     dispose() {
-      [full, ...down, ...up].forEach((target) => target.dispose());
+      [full, half, ...down, ...up].forEach((target) => target.dispose());
       [shrink, grow, finish].forEach((material) => material.dispose());
       quad.geometry.dispose();
     },
