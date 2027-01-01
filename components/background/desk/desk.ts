@@ -97,13 +97,14 @@ function plateMatrix() {
 export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean): Promise<Desk> {
   const folder = small ? "/desk/small" : "/desk/large";
   const names = Object.keys(GROUPS) as LayerName[];
-  const [fonts, file, base, shade, relief, wallpaper, pictures, lit] = await Promise.all([
+  const [fonts, file, base, shade, relief, wallpaper, games, pictures, lit] = await Promise.all([
     loadScreenFonts(),
     fetch("/desk/desk.bin").then((response) => response.arrayBuffer()),
     loadBitmap(`${folder}/wall.webp`),
     loadBitmap("/desk/wall-shade.webp"),
     loadBitmap(`${folder}/relief.webp`),
     loadBitmap("/desk/wallpaper.webp"),
+    loadBitmap("/desk/games.webp"),
     Promise.all(names.map((name) => loadBitmap(`${folder}/${name}.webp`))),
     // A few layers are too far from the strip to catch any of its light
     Promise.all(names.map((name) => (DESK.layers[name].lit ? loadBitmap(`${folder}/${name}-lit.webp`) : null))),
@@ -210,7 +211,7 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
   });
 
   // Displays
-  const screens = createScreens(fonts, { image: wallpaper, width: wallpaper.width, height: wallpaper.height }, strip, renderer, anisotropy, small);
+  const screens = createScreens(fonts, { image: wallpaper, width: wallpaper.width, height: wallpaper.height }, { image: games, width: games.width, height: games.height }, strip, renderer, anisotropy, small);
   const wallpaperMap = texture(wallpaper);
   for (const { name, layer, gain } of SCREENS) {
     const part = DESK.screens[name];

@@ -11,7 +11,7 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   // 5.0 is the 3D desk redesign. The decimal goes up with every round of smaller changes.
-  version: "5.8",
+  version: "5.9",
   email: "rabihzsiddiqui@gmail.com",
   title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",
@@ -421,7 +421,7 @@ export const projects: Project[] = [
     category: "ACTION COMBAT",
     shortDescription: "A Zelda-style katana combat engine demo with lock-on, perfect dodges, and slow motion.",
     description:
-      "A browser-based combat engine for a third-person action game, built around a katana. The moveset takes after Twilight Princess, with Z-targeting, contextual evades, directional slashes, and a spin attack. On top of that sits a Stellar Blade style layer of perfect dodges, perfect blocks, counters, and slow motion. The gameplay core is plain TypeScript with no engine dependencies, so rendering, physics, and audio plug in through small interfaces. This demo runs it in Three.js against a training dummy.",
+      "A browser-based combat engine for a third-person action game, built around a katana. The moveset takes after Twilight Princess, with Z-targeting, contextual evades, directional slashes, and a spin attack. On top of that sits a Stellar Blade style layer of perfect dodges, perfect blocks, counters, and slow motion. The gameplay core is plain TypeScript with no engine dependencies, so rendering, physics, and audio plug in through small interfaces. This demo runs it in Three.js against a training dummy. kiRa was the first iteration that led to Fowler Momentum.",
     year: "2026",
     tags: ["React", "Three.js", "Vite", "Tailwind CSS", "PWA"],
     color: "#2dd4bf",

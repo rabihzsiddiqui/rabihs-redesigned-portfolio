@@ -14,6 +14,8 @@ export interface Fonts {
 
 const MONO = '"SFMono-Regular", "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace';
 const ORANGE = "#f99e1a";
+/** Only for the flagship games, like --gold in globals.css */
+const GOLD = "#f2c14e";
 
 function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
   ctx.fillStyle = fill;
@@ -40,12 +42,12 @@ function slab(ctx: Ctx, x: number, y: number, w: number, h: number, lean: number
   ctx.closePath();
 }
 
-/** Picture scaled to cover a box, like object-fit: cover. */
-function cover(ctx: Ctx, image: CanvasImageSource, iw: number, ih: number, x: number, y: number, w: number, h: number) {
+/** Picture scaled to cover a box, like object-fit: cover. `from` is where it starts in a row of pictures. */
+function cover(ctx: Ctx, image: CanvasImageSource, iw: number, ih: number, x: number, y: number, w: number, h: number, from = 0) {
   const s = Math.max(w / iw, h / ih);
   const sw = w / s;
   const sh = h / s;
-  ctx.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+  ctx.drawImage(image, from + (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
 // ── Main monitor ──────────────────────────────────────────────────────────────
@@ -57,7 +59,12 @@ export interface Wallpaper {
 }
 
 export interface MainContent {
-  projects: { name: string; category: string; color: string }[];
+  /** Names of the flagship games, and their key art side by side in one picture */
+  games: string[];
+  art: Wallpaper;
+  categories: { name: string; color: string }[];
+  /** Colours that the edges of the Projects view give to the LED strip, one per game */
+  glows: string[];
   name: string;
   job: string;
   company: string;
@@ -155,42 +162,55 @@ export function paintIdle(ctx: Ctx, W: number, H: number, fonts: Fonts, state: P
   for (let i = 0; i < n; i++) dockIcon(ctx, i, x + 22 * u + i * (s + gap), y, s);
 }
 
+/** The Projects page, small: the three flagship games with their key art, the categories below. */
 function paintProjects(ctx: Ctx, W: number, H: number, fonts: Fonts, content: MainContent, slide: number) {
   const u = W / 2048;
   label(ctx, "PROJECTS", 104 * u - slide, 192 * u, `italic 700 ${148 * u}px ${fonts.display}`, "#ffffff");
   ctx.fillStyle = ORANGE;
   slab(ctx, 108 * u - slide, 222 * u, 172 * u, 13 * u, 4 * u);
   ctx.fill();
-  const cols = 4;
-  const rows = 3;
-  const gap = 20 * u;
-  const w = (W - 216 * u - gap * (cols - 1)) / cols;
-  const h = (H - 366 * u - gap * (rows - 1)) / rows;
-  const lean = 22 * u;
-  content.projects.slice(0, cols * rows).forEach((project, i) => {
-    const col = i % cols;
-    const x = 100 * u + col * (w + gap) + slide * (1 + col * 0.6);
-    const y = 280 * u + Math.floor(i / cols) * (h + gap);
+
+  const { games, categories, art } = content;
+  const gap = 26 * u;
+  const w = (W - 236 * u - gap * (games.length - 1)) / games.length;
+  const left = (col: number) => 92 * u + col * (w + gap) + slide * (1 + col * 0.8);
+
+  const top = 280 * u;
+  const h = 610 * u;
+  const lean = 56 * u;
+  games.forEach((name, i) => {
+    const x = left(i);
     ctx.save();
-    slab(ctx, x, y, w, h, lean);
+    slab(ctx, x, top, w, h, lean);
     ctx.clip();
-    const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, "rgba(74,104,184,0.92)");
-    g.addColorStop(1, "rgba(31,48,102,0.96)");
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y, w + lean, h);
-    const glow = ctx.createRadialGradient(x + w * 0.86, y + h * 0.1, 0, x + w * 0.86, y + h * 0.1, w * 0.72);
-    glow.addColorStop(0, `${project.color}99`);
-    glow.addColorStop(1, `${project.color}00`);
-    ctx.fillStyle = glow;
-    ctx.fillRect(x, y, w + lean, h);
-    ctx.fillStyle = project.color;
-    ctx.fillRect(x, y + h - 11 * u, w + lean, 11 * u);
+    const part = art.width / games.length;
+    cover(ctx, art.image, part, art.height, x, top, w + lean, h, i * part);
+    const shade = ctx.createLinearGradient(0, top + h * 0.5, 0, top + h);
+    shade.addColorStop(0, "rgba(8,14,38,0)");
+    shade.addColorStop(1, "rgba(8,14,38,0.94)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(x, top + h * 0.5, w + lean, h * 0.5);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x, top + h - 13 * u, w + lean, 13 * u);
     ctx.restore();
-    ctx.font = `italic 700 ${66 * u}px ${fonts.display}`;
-    const size = Math.min(66 * u, (66 * u * (w - 64 * u)) / ctx.measureText(project.name).width);
-    label(ctx, project.name, x + 30 * u, y + h - 74 * u, `italic 700 ${size}px ${fonts.display}`, "#ffffff");
-    label(ctx, project.category, x + 28 * u, y + h - 36 * u, `600 ${27 * u}px ${fonts.display}`, "rgba(214,228,255,0.86)");
+    ctx.font = `italic 700 ${84 * u}px ${fonts.display}`;
+    const size = Math.min(84 * u, (84 * u * (w - 60 * u)) / ctx.measureText(name).width);
+    label(ctx, name, x + 34 * u, top + h - 44 * u, `italic 700 ${size}px ${fonts.display}`, "#ffffff");
+  });
+
+  const low = 918 * u;
+  const flat = 138 * u;
+  categories.forEach(({ name, color }, i) => {
+    const x = left(i) - 14 * u;
+    ctx.save();
+    slab(ctx, x, low, w, flat, 13 * u);
+    ctx.clip();
+    ctx.fillStyle = "rgba(44,64,126,0.96)";
+    ctx.fillRect(x, low, w + 13 * u, flat);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, low, 26 * u, flat);
+    ctx.restore();
+    label(ctx, name, x + 52 * u, low + 90 * u, `italic 700 ${66 * u}px ${fonts.display}`, "#ffffff");
   });
 }
 
@@ -270,7 +290,7 @@ export const SLIDE = 0.045;
     Per strip: where it ends (0 is the top, 1 the bottom), how many slides it moves at the left
     edge, and how many more at the right edge. Keep in step with the functions above. */
 export const STRIPS: Record<MainView, readonly (readonly [number, number, number])[]> = {
-  projects: [[0.225, -1, 0], [1, 0.87, 2.55]],
+  projects: [[0.225, -1, 0], [1, 0.88, 2.67]],
   career: [[0.428, -1, 0], [0.615, -1.4, 0], [0.67, -1, 0], [1, 1, 0]],
   about: [[0.48, -1, 0], [1, 1, 0]],
   site: [[0.2, 0, 0], [0.49, -1, 0], [0.62, -1.6, 0], [0.74, -2.2, 0], [1, -2.8, 0]],
@@ -304,13 +324,13 @@ export function paintBackdrop(ctx: Ctx, W: number, H: number, view: MainView, co
     ctx.fillRect(0, 0, W, H);
   };
   if (view === "projects") {
-    // Every project shines out to the edge next to its tile
-    content.projects.slice(0, 12).forEach(({ color }, i) => {
-      const [col, row] = [i % 4, Math.floor(i / 4)];
-      if (row === 0) lamp((col + 0.5) / 4, 0, 0.2, color, 0.85);
-      if (col === 0) lamp(0, 0.38 + row * 0.24, 0.13, color, 0.85);
-      if (col === 3) lamp(1, 0.38 + row * 0.24, 0.13, color, 0.85);
-    });
+    // Every game shines out to the edge next to it, the outer categories below them too
+    const { glows, categories } = content;
+    glows.forEach((color, i) => lamp((i + 0.5) / glows.length, 0, 0.25, color, 0.9));
+    lamp(0, 0.45, 0.2, glows[0], 0.9);
+    lamp(1, 0.45, 0.2, glows[glows.length - 1], 0.9);
+    lamp(0, 0.9, 0.13, categories[0].color, 0.85);
+    lamp(1, 0.9, 0.13, categories[categories.length - 1].color, 0.85);
   } else if (view === "career") {
     lamp(0, 0.2, 0.62, "#0a5cff", 0.8);
     lamp(1, 0, 0.7, "#00a2ff", 0.95);

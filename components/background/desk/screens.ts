@@ -1,8 +1,8 @@
 // components/background/desk/screens.ts
 // The four live displays.
 //
-// The main monitor reacts to the menu: clock and wallpaper by default, the project
-// list while PROJECTS is highlighted, the profile for CAREER, a quote for ABOUT. The
+// The main monitor reacts to the menu: clock and wallpaper by default, the
+// flagship games while PROJECTS is highlighted, the profile for CAREER, a quote for ABOUT. The
 // About page puts this very site on it, above the laptop with its design. On the
 // Projects page it takes on the colour of the project being looked at.
 // The LED strip behind it is shown a small copy of every new picture.
@@ -14,7 +14,8 @@
 
 import * as THREE from "three";
 import { siteStory } from "@/lib/about";
-import { experiences, flagships, identity, projects } from "@/lib/data";
+import { CATEGORY_DEFS } from "@/components/projects/CategoryCard";
+import { experiences, flagships, identity } from "@/lib/data";
 import { paintBackdrop, paintCode, paintDesign, paintIdle, paintMenuBar, paintTemps, paintView, SLIDE, STRIPS, type Ctx, type Fonts, type MainView, type Temps, type Wallpaper } from "./paintScreens";
 import { STRIP_COUNT } from "./shaders";
 import type { Shot } from "./shots";
@@ -105,7 +106,7 @@ function shrink(picture: Wallpaper, width: number, height: number): Wallpaper {
   return { image, width: w, height: h };
 }
 
-export function createScreens(fonts: Fonts, wallpaper: Wallpaper, strip: Strip, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean): Screens {
+export function createScreens(fonts: Fonts, wallpaper: Wallpaper, art: Wallpaper, strip: Strip, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean): Screens {
   const scale = small ? 0.6 : 1;
   const make = ([width, height]: readonly [number, number]) => {
     const canvas = document.createElement("canvas");
@@ -139,8 +140,10 @@ export function createScreens(fonts: Fonts, wallpaper: Wallpaper, strip: Strip, 
   const mixed = new Uint8ClampedArray(smallWall.length);
 
   const content = {
-    // The games lead here too. The monitor has room for twelve.
-    projects: [...flagships, ...projects.filter((project) => !project.flagship)].map((project) => ({ name: project.nameUpper, category: project.category, color: project.color })),
+    games: flagships.map((game) => game.nameUpper),
+    art,
+    glows: flagships.map((game) => game.color),
+    categories: CATEGORY_DEFS,
     name: identity.name,
     job: experiences[0].role,
     company: `${experiences[0].company}, ${experiences[0].type}`,
