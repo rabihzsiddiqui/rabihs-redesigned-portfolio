@@ -22,6 +22,10 @@ const SUBPAGE_FRAME_MS = 1000 / 30;
 const REST_FRAME_MS = 9.5;
 /** A frame this late was held up by something else, such as a page that loads or a window in the background. */
 const STALL_MS = 250;
+/** Sharpest picture, in pixels per CSS pixel, and the most pixels worth drawing. Beyond that only very
+    large dense displays go, where the loss does not show but the work would. Never below one per CSS pixel. */
+const MAX_DENSITY = 1.75;
+const MAX_PIXELS = 6_000_000;
 /** How briskly the camera moves. At 6 it arrives after about a second. */
 const PACE = 6;
 
@@ -75,7 +79,11 @@ export default function DeskScene({ pathname, onLive }: DeskSceneProps) {
     let last = 0;
     let clock = 0;
     let moving = false;
-    let quality = Math.min(window.devicePixelRatio || 1, 1.75);
+    // What the display deserves, and what a slow device has been brought down to
+    const density = () =>
+      Math.min(window.devicePixelRatio || 1, MAX_DENSITY, Math.max(1, Math.sqrt(MAX_PIXELS / (window.innerWidth * window.innerHeight))));
+    let limit = MAX_DENSITY;
+    let quality = density();
     let stills = motion.matches;
     let slowFrames = 0;
     let softFrames = 0;
@@ -108,6 +116,7 @@ export default function DeskScene({ pathname, onLive }: DeskSceneProps) {
     }
 
     function setSize() {
+      quality = Math.min(density(), limit);
       renderer.setPixelRatio(quality);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.getDrawingBufferSize(buffer);
@@ -191,7 +200,7 @@ export default function DeskScene({ pathname, onLive }: DeskSceneProps) {
     }
 
     function setQuality(next: number) {
-      quality = next;
+      limit = next;
       setSize();
       draw(); // Resizing clears the canvas, so repaint before the browser shows it
     }
