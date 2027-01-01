@@ -1,7 +1,7 @@
 // app/projects/page.tsx — Project selection (/projects)
-// Full viewport, no scroll. Background is blurred (handled by BackgroundController).
-// Layout: top-left title + count, center card grid, bottom-right back button.
-// Mobile title: 36px. Desktop: 56px.
+// Full viewport. Background is blurred (handled by BackgroundController).
+// Layout: top-left title + count, center card grid, back button bottom-right
+// (beside the title in narrow windows). Styles are in globals.css (.project-page).
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -22,10 +22,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div
-      className="flex flex-col h-full"
-      style={{ padding: "28px clamp(16px, 4vw, 48px) 20px" }}
-    >
+    <div className="project-page flex flex-col h-full">
       <Suspense>
         <ProjectBrowser />
       </Suspense>

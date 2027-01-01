@@ -62,10 +62,10 @@ const WIDE = {
 
 /** Portrait: the menu sits at the bottom, so the desk moves up. */
 const TALL = {
-  home: { position: EYE, target: [3.5, 4.4, -3], fov: 56, shift: [0, 0.14] },
-  homeProjects: { position: EYE, target: [2.4, 4.4, -3], fov: 52, shift: [0, 0.14] },
-  homeCareer: { position: EYE, target: [4.4, 4.6, -3], fov: 52, shift: [0, 0.14] },
-  homeAbout: { position: EYE, target: [1.6, 4.4, -3], fov: 48, shift: [0, 0.14] },
+  home: { position: EYE, target: [2.5, 4.4, -3], fov: 64, shift: [0, 0.2] },
+  homeProjects: { position: EYE, target: [1.9, 4.4, -3], fov: 60, shift: [0, 0.2] },
+  homeCareer: { position: EYE, target: [3.4, 4.6, -3], fov: 60, shift: [0, 0.2] },
+  homeAbout: { position: EYE, target: [1.3, 4.4, -3], fov: 57, shift: [0, 0.2] },
   projects: { position: EYE, target: [2, 10, -3], fov: 44, shift: [0, 0] },
   career: { position: EYE, target: [6.5, 4.9, -3], fov: 33, shift: [0, 0.16] },
   about: { position: EYE, target: [0.4, 4.2, -3], fov: 33, shift: [0, 0.12] },

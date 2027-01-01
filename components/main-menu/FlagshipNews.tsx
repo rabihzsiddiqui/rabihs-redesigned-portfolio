@@ -2,6 +2,7 @@
 
 // components/main-menu/FlagshipNews.tsx
 // The news card in the corner of the main menu. It turns from one flagship game to the next.
+// On upright screens it is a slim strip below the menu, so that the desk stays in view.
 //
 // The bar of the current game fills up, and the next one comes when it is full. Pointing at
 // the card, focusing it or the pause button holds the bar. With reduced motion nothing
@@ -37,10 +38,13 @@ export default function FlagshipNews() {
             data-current={i === current || undefined}
             inert={i !== current}
           >
-            <FlagshipArt project={project} sizes="(max-aspect-ratio: 19/20) 100vw, 460px" />
+            <span className="news-art">
+              <FlagshipArt project={project} sizes="(max-aspect-ratio: 19/20) 200px, 460px" />
+            </span>
             <span className="flagship-tag">FLAGSHIP</span>
             <span className="news-plate">
               <span className="news-name">{project.nameUpper}</span>
+              <span className="news-kind">{project.category}</span>
               <span className="news-note">{project.shortDescription}</span>
             </span>
           </Link>

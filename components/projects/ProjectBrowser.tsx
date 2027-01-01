@@ -14,18 +14,20 @@
 // and the LED strip around that monitor lights the wall with it.
 //
 // ESC from Level 2 → Level 1. ESC from Level 1 → router.push("/").
-// Below 960px: Level 1 is a stacked list that scrolls down; Level 2 is a horizontal scroll.
+// Below 960px: Level 1 is a row of flagships to swipe through with the categories below it,
+// Level 2 is a list, and the back button moves up beside the title to leave them the room.
 
-import { useState, useEffect, useCallback, type UIEvent } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { flagships, projects } from "@/lib/data";
 import { setSceneTone } from "@/lib/sceneFocus";
-import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSceneTone } from "@/components/background/SceneTone";
 import CategoryCard, { CATEGORY_DEFS, type CategoryId } from "./CategoryCard";
 import FlagshipCard from "./FlagshipCard";
 import ProjectCard, { cardEnterVariant } from "./ProjectCard";
+import ProjectLine from "./ProjectLine";
 import BackButton from "@/components/layout/BackButton";
 import PageTitle from "@/components/ui/PageTitle";
 
@@ -112,7 +114,7 @@ function CategoryGrid({
       exit="exit"
       className="project-menu page-scroll"
     >
-      <motion.div className="project-row" variants={categoryRowVariants} custom={arriving}>
+      <motion.div className="project-row is-flagships" variants={categoryRowVariants} custom={arriving}>
         {flagships.map((project) => (
           <FlagshipCard key={project.slug} project={project} arriving={arriving} />
         ))}
@@ -133,17 +135,6 @@ function CategoryGrid({
   );
 }
 
-/** Nothing hovers on a phone. There the scene takes the colour of the card in the middle of the row. */
-function followRow(e: UIEvent<HTMLElement>) {
-  const row = e.currentTarget.getBoundingClientRect();
-  const middle = row.left + row.width / 2;
-  for (const card of e.currentTarget.querySelectorAll<HTMLElement>("[data-tone]")) {
-    const { left, right, width } = card.getBoundingClientRect();
-    // Small cards stand side by side, so none of them is the one being looked at
-    if (left <= middle && middle <= right && width > row.width / 2) setSceneTone(card.dataset.tone!);
-  }
-}
-
 function ProjectGrid({
   category,
   isMobile,
@@ -155,9 +146,9 @@ function ProjectGrid({
   const experimentProjects  = EXPERIMENTS_SLUGS.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
   const researchProjects    = RESEARCH_SLUGS.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 
-  // Mobile: horizontal scroll for all categories
+  // Narrow: a list for all categories
   if (isMobile) {
-    const mobileProjects =
+    const listed =
       category === "tools"       ? toolsProjects :
       category === "experiments" ? experimentProjects :
                                    researchProjects;
@@ -169,28 +160,13 @@ function ProjectGrid({
         initial="initial"
         animate="animate"
         exit="exit"
-        onScroll={followRow}
-        style={{
-          display: "flex",
-          gap: 12,
-          overflowX: "auto",
-          scrollSnapType: "x mandatory",
-          WebkitOverflowScrolling: "touch",
-          padding: "8px 4px 12px",
-          scrollbarWidth: "thin",
-          scrollbarColor: "rgba(255,255,255,0.06) transparent",
-          width: "100%",
-        }}
+        className="project-menu page-scroll"
       >
-        {mobileProjects.map((project) => (
-          <ProjectCard
-            key={project.slug}
-            project={project}
-            cardHeight={350}
-            badge={BADGES[project.slug]}
-            highlight={HIGHLIGHT_SLUGS.has(project.slug)}
-          />
-        ))}
+        <motion.div className="project-lines" variants={projectRowVariants} initial="initial" animate="animate">
+          {listed.map((project) => (
+            <ProjectLine key={project.slug} project={project} isNew={HIGHLIGHT_SLUGS.has(project.slug)} />
+          ))}
+        </motion.div>
       </motion.div>
     );
   }
@@ -324,9 +300,8 @@ export default function ProjectBrowser() {
   );
   const [arriving, setArriving] = useState(true);
   const router = useRouter();
-  const isMobile = useIsMobile();
-  // The full card row is about 900px wide. Below that it becomes a swipeable row.
-  const scrollCards = useMediaQuery("(max-width: 959px)");
+  // The full card row is about 900px wide. Below that it becomes a list.
+  const narrow = useMediaQuery("(max-width: 959px)");
 
   const handleBack = useCallback(() => {
     setArriving(false);
@@ -356,6 +331,8 @@ export default function ProjectBrowser() {
     setSceneTone((target as Element).closest<HTMLElement>("[data-tone]")?.dataset.tone ?? openTone);
   const restTone = () => setSceneTone(openTone);
 
+  const back = selected ? <BackButton onClick={handleBack} /> : <BackButton href="/" />;
+
   return (
     <div
       style={{
@@ -365,18 +342,12 @@ export default function ProjectBrowser() {
       }}
     >
       {/* ── Header ──────────────────────────────────────────── */}
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 20, marginBottom: isMobile ? 16 : 0 }}>
+      <div className="project-head">
         <PageTitle>PROJECTS</PageTitle>
 
         {/* Breadcrumb or count — animated transition */}
         <div
-          style={{
-            paddingBottom: "clamp(4px, 1vw, 10px)",
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            overflow: "hidden",
-          }}
+          className="project-crumb"
         >
           <AnimatePresence mode="wait">
             {selected && selectedCat ? (
@@ -417,6 +388,8 @@ export default function ProjectBrowser() {
             )}
           </AnimatePresence>
         </div>
+
+        {narrow && <div className="project-back">{back}</div>}
       </div>
 
       {/* ── Content area ────────────────────────────────────── */}
@@ -431,26 +404,19 @@ export default function ProjectBrowser() {
           alignItems: "center",
           justifyContent: "center",
           minHeight: 0,
-          overflow: scrollCards ? "hidden" : undefined,
         }}
       >
         <AnimatePresence mode="wait">
           {!selected ? (
-            <CategoryGrid key="categories" onSelect={setSelected} isMobile={scrollCards} arriving={arriving} />
+            <CategoryGrid key="categories" onSelect={setSelected} isMobile={narrow} arriving={arriving} />
           ) : (
-            <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={scrollCards} />
+            <ProjectGrid key={`projects-${selected}`} category={selected} isMobile={narrow} />
           )}
         </AnimatePresence>
       </div>
 
       {/* ── Footer ──────────────────────────────────────────── */}
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        {selected ? (
-          <BackButton onClick={handleBack} />
-        ) : (
-          <BackButton href="/" />
-        )}
-      </div>
+      {!narrow && <div style={{ display: "flex", justifyContent: "flex-end" }}>{back}</div>}
     </div>
   );
 }
