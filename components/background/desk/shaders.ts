@@ -30,6 +30,8 @@ export const plateVertex = /* glsl */ `
   uniform mat4 uPlate;
   uniform float uPush;
   varying vec4 vPlate;
+  // Drawn twice, by two programs that have to agree on the depth to the last bit
+  invariant gl_Position;
   #ifdef LIT
     ${stripUniforms}
     varying vec3 vLeft;

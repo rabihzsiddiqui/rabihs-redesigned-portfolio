@@ -190,14 +190,16 @@ export async function createDesk(renderer: THREE.WebGLRenderer, small: boolean):
       side: THREE.DoubleSide,
       ...over,
     };
-    // Depth first, colour second: soft edges then blend exactly once
-    const depth = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, colorWrite: false })));
+    // Depth first, colour second: soft edges then blend exactly once. The depth lies a hair behind the
+    // surface, as some graphics chips round the two passes differently and the colour would flicker.
+    const behind = { polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 4 };
+    const depth = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, ...behind, colorWrite: false })));
     const added = lit[i];
     const withStrip = added && {
       defines: { LIT: "" },
       uniforms: { ...shared.uniforms, uLit: { value: texture(added) }, uReach: { value: layer.lit }, ...stripLight },
     };
-    const color = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, ...withStrip, depthWrite: false, depthFunc: THREE.EqualDepth })));
+    const color = new THREE.Mesh(geometry, keep(new THREE.ShaderMaterial({ ...shared, ...withStrip, depthWrite: false, depthFunc: THREE.LessEqualDepth })));
     [depth, color].forEach((mesh, step) => {
       mesh.position.set(...layer.low);
       mesh.scale.set(layer.high[0] - layer.low[0], layer.high[1] - layer.low[1], layer.high[2] - layer.low[2]);

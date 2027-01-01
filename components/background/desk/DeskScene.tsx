@@ -138,7 +138,9 @@ export default function DeskScene({ pathname, onReady }: DeskSceneProps) {
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
       const reading = onSubpage();
-      const elapsed = now - last;
+      // On a busy page a frame can carry a time from before the scene woke up. Going back in time
+      // would make everything that eases overshoot, and the light of the strip flare up.
+      const elapsed = Math.max(0, now - last);
       if (reading && !moving && elapsed < SUBPAGE_FRAME_MS - 2) return;
       last = now;
       const dt = Math.min(elapsed / 1000, 0.1);
