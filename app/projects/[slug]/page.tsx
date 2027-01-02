@@ -136,6 +136,8 @@ export default async function ProjectDetailPage({
                     {project.category}
                   </span>
                 </div>
+
+                {project.flagship?.wip && <span className="wip-tag">WORK IN PROGRESS</span>}
               </div>
 
               <div

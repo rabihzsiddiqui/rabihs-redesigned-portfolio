@@ -42,6 +42,7 @@ export default function FlagshipNews() {
               <FlagshipArt project={project} sizes="(max-aspect-ratio: 19/20) 200px, 460px" />
             </span>
             <span className="flagship-tag">FLAGSHIP</span>
+            {project.flagship?.wip && <span className="wip-tag">WIP</span>}
             <span className="news-plate">
               <span className="news-name">{project.nameUpper}</span>
               <span className="news-kind">{project.category}</span>

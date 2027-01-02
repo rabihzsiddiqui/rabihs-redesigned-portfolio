@@ -11,7 +11,7 @@ export const identity = {
   name: "Rabih Siddiqui",
   domain: "rabih.app",
   // 5.0 is the 3D desk redesign. The decimal goes up with every round of smaller changes.
-  version: "5.11",
+  version: "5.12",
   email: "rabihzsiddiqui@gmail.com",
   title: "Project Coordinator / Front-End Developer",
   shortTitle: "Cognitive Science & UX",
@@ -234,6 +234,7 @@ export interface Project {
 export interface Flagship {
   art: string | null;   // key art, 16:9. Without it the card shows a gradient with the title.
   loop?: string;        // short silent clip that plays while the card is highlighted
+  wip?: boolean;       // still being made: a WIP tag on the cards, a note on its page
   videos?: { src: string; poster: string; label: string }[]; // shown on the project's page
 }
 
@@ -479,14 +480,14 @@ export const projects: Project[] = [
     category: "THIRD-PERSON PARKOUR",
     shortDescription: "Third-person parkour with Kestrel: wall runs, vaults, and a cape that opens into wings.",
     description:
-      "Third-person parkour with Kestrel, in the same universe as Peak Fowler. She sprints, vaults, climbs, slides, and runs along walls, and on her second jump her cape opens into wings. She also fights with knives, a sword, bare hands, and three spells, and her strikes change with the way she moves. There are two maps to race through: a grassy mountain top near sunset and a citadel in the moonlight. It plays with mouse and keyboard, a controller, or touch.",
+      "Third-person parkour with Kestrel, in the same universe as Peak Fowler. She sprints, vaults, climbs, slides, and runs along walls, and on her second jump her cape opens into wings. She also fights with knives, a sword, bare hands, and three spells, and her strikes change with the way she moves. There are two maps to race through: a grassy mountain top near sunset and a citadel in the moonlight. It plays with mouse and keyboard, a controller, or touch. The game is a work in progress, so expect it to keep changing.",
     year: "2026",
     tags: ["Three.js", "TypeScript", "WebGL", "Vite"],
     color: "#5b7cff",
     liveUrl: "https://fowler-momentum.vercel.app",
     sourceUrl: "https://github.com/rabihzsiddiqui/fowler-momentum",
     slidesUrl: null,
-    flagship: { art: "/flagship/fowler-momentum.webp" },
+    flagship: { art: "/flagship/fowler-momentum.webp", wip: true },
   },
   {
     slug: "peak-fowler",
@@ -508,8 +509,9 @@ export const projects: Project[] = [
 
 // ── Flagships ──────────────────────────────────────────────
 // The games that stand above the categories, in the order they are shown.
+// public/desk/games.webp holds their art for the desk monitor in the same order.
 
-export const flagships = ["fowler-momentum", "peak-fowler", "tactical-rpg"].map(
+export const flagships = ["tactical-rpg", "fowler-momentum", "peak-fowler"].map(
   (slug) => projects.find((p) => p.slug === slug)!
 );
 

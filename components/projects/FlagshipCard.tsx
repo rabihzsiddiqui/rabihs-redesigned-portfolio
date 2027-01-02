@@ -63,6 +63,7 @@ export default function FlagshipCard({ project, arriving }: { project: Project; 
       </span>
 
       <span className="flagship-tag">FLAGSHIP</span>
+      {project.flagship?.wip && <span className="wip-tag">WIP</span>}
 
       <span className="flagship-plate">
         <span className="flagship-name">{project.nameUpper}</span>
